@@ -1,0 +1,5509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odoo Purchase Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════════════════
+   DARK MODE VARIABLES
+═══════════════════════════════════════ */
+:root,
+[data-theme="dark"] {
+  --bg:            #080c18;
+  --bg2:           #0c1220;
+  --bg3:           #111827;
+  --card:          #0f1826;
+  --border:        #1a2640;
+  --border2:       #243050;
+  --accent:        #6c63ff;
+  --accent2:       #00d4aa;
+  --accent3:       #ff6b6b;
+  --accent4:       #ffd93d;
+  --text:          #e2e8f0;
+  --text2:         #94a3b8;
+  --text3:         #64748b;
+  --hero-grad:     linear-gradient(135deg,#0c1220,#111827);
+  --glow:          rgba(108,99,255,0.08);
+  --glow2:         rgba(108,99,255,0.07);
+  --shadow:        0 4px 24px rgba(0,0,0,0.5);
+  --table-head:    rgba(108,99,255,0.10);
+  --table-hover:   rgba(255,255,255,0.015);
+  --strong-bg:     rgba(108,99,255,0.08);
+  --strong-border: rgba(108,99,255,0.22);
+  --toggle-bg:     #1a2640;
+  --toggle-knob:   #6c63ff;
+  --sidebar-w: 300px;
+}
+
+/* ═══════════════════════════════════════
+   LIGHT MODE VARIABLES
+═══════════════════════════════════════ */
+[data-theme="light"] {
+  --bg:            #f4f6fb;
+  --bg2:           #ffffff;
+  --bg3:           #eef1f8;
+  --card:          #ffffff;
+  --border:        #dde3f0;
+  --border2:       #c8d1e8;
+  --accent:        #5046e5;
+  --accent2:       #00a889;
+  --accent3:       #e03e3e;
+  --accent4:       #d4930a;
+  --text:          #1a1f36;
+  --text2:         #4a5480;
+  --text3:         #8492b4;
+  --hero-grad:     linear-gradient(135deg,#eef1fb,#f4f6ff);
+  --glow:          rgba(80,70,229,0.05);
+  --glow2:         rgba(80,70,229,0.04);
+  --shadow:        0 4px 24px rgba(80,70,229,0.08);
+  --table-head:    rgba(80,70,229,0.07);
+  --table-hover:   rgba(0,0,0,0.018);
+  --strong-bg:     rgba(80,70,229,0.05);
+  --strong-border: rgba(80,70,229,0.18);
+  --toggle-bg:     #dde3f0;
+  --toggle-knob:   #ffffff;
+  --sidebar-w: 300px;
+}
+
+/* ═══════════════════════════════════════
+   BASE
+═══════════════════════════════════════ */
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  min-height:100vh;
+  overflow-x:hidden;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+/* ═══════════════════════════════════════
+   THEME TOGGLE
+═══════════════════════════════════════ */
+.theme-toggle {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  margin:0 8px 8px;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:10px;
+  cursor:pointer;
+  transition:all 0.2s;
+  user-select:none;
+}
+.theme-toggle:hover { border-color:var(--accent); }
+.toggle-label {
+  font-size:11px;
+  color:var(--text2);
+  flex:1;
+  font-weight:600;
+  letter-spacing:.3px;
+}
+.toggle-track {
+  width:40px; height:22px;
+  background:var(--toggle-bg);
+  border-radius:11px;
+  position:relative;
+  transition:background 0.3s;
+  flex-shrink:0;
+  border:1.5px solid var(--border2);
+}
+[data-theme="dark"] .toggle-track { background:#6c63ff; border-color:#6c63ff; }
+[data-theme="light"] .toggle-track { background:#dde3f0; }
+.toggle-knob {
+  width:16px; height:16px;
+  border-radius:50%;
+  background:var(--toggle-knob);
+  position:absolute;
+  top:50%; transform:translateY(-50%);
+  transition:left 0.3s cubic-bezier(.4,0,.2,1), background 0.3s;
+  box-shadow:0 1px 4px rgba(0,0,0,0.3);
+}
+[data-theme="dark"]  .toggle-knob { left:20px; background:#fff; }
+[data-theme="light"] .toggle-knob { left:2px; background:#fff; }
+.toggle-icon { font-size:14px; }
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════ */
+.sidebar {
+  width:var(--sidebar-w);
+  background:var(--bg2);
+  border-left:1px solid var(--border);
+  position:fixed;
+  top:0; right:0; bottom:0;
+  overflow-y:auto;
+  z-index:100;
+  display:flex;
+  flex-direction:column;
+  transition:background 0.35s, border-color 0.35s, transform 0.3s;
+  box-shadow:var(--shadow);
+}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+.sidebar-brand {
+  padding:18px 14px 12px;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--bg2);z-index:1;
+  transition:background 0.35s, border-color 0.35s;
+}
+.brand-row {
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
+}
+.brand-icon {
+  width:36px;height:36px;
+  background:linear-gradient(135deg,#6c63ff,#00d4aa);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+  box-shadow:0 2px 12px rgba(108,99,255,0.35);
+}
+.brand-text strong {font-size:14px;font-weight:700;display:block;color:var(--text);transition:color .35s}
+.brand-text small {font-size:10px;color:var(--accent2);letter-spacing:1px;text-transform:uppercase}
+.search-box {
+  width:100%;
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:8px;
+  padding:8px 12px;
+  color:var(--text);
+  font-family:'Cairo',sans-serif;
+  font-size:12px;
+  outline:none;
+  transition:background .35s, color .35s, border-color .2s;
+}
+.search-box::placeholder{color:var(--text3)}
+.search-box:focus{border-color:var(--accent)}
+
+.nav-label-section {
+  font-size:9px;font-weight:700;color:var(--text3);
+  letter-spacing:2px;text-transform:uppercase;
+  padding:10px 14px 4px;
+  transition:color .35s;
+}
+.nav-item {
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;
+  cursor:pointer;
+  border-right:3px solid transparent;
+  transition:all 0.18s;
+  color:var(--text2);
+  font-size:12px;
+  text-decoration:none;
+}
+.nav-item:hover,.nav-item.active {
+  background:var(--glow2);
+  border-right-color:var(--accent);
+  color:var(--text);
+}
+.nav-icon{font-size:15px;flex-shrink:0}
+.nav-label{flex:1;line-height:1.3}
+
+/* ═══════════════════════════════════════
+   MAIN
+═══════════════════════════════════════ */
+.main {
+  margin-right:var(--sidebar-w);
+  flex:1;
+  min-height:100vh;
+  transition:background 0.35s;
+}
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+.hero {
+  background:var(--hero-grad);
+  border-bottom:1px solid var(--border);
+  padding:60px 52px 48px;
+  position:relative;overflow:hidden;
+  transition:background 0.35s, border-color 0.35s;
+}
+.hero::before{
+  content:'';position:absolute;top:-30%;right:-5%;
+  width:500px;height:500px;
+  background:radial-gradient(circle,var(--glow),transparent 70%);
+  pointer-events:none;
+  transition:background 0.35s;
+}
+[data-theme="light"] .hero::before {
+  background:radial-gradient(circle,rgba(80,70,229,0.06),transparent 70%);
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,168,137,0.1);border:1px solid rgba(0,168,137,0.25);
+  border-radius:20px;padding:5px 14px;
+  font-size:11px;color:var(--accent2);font-weight:600;
+  margin-bottom:18px;letter-spacing:.5px;
+  transition:all .35s;
+}
+[data-theme="light"] .hero-tag {
+  background:rgba(0,168,137,0.08);border-color:rgba(0,168,137,0.2);
+}
+.hero h1{
+  font-size:clamp(26px,3.5vw,46px);font-weight:900;
+  line-height:1.1;margin-bottom:14px;
+}
+[data-theme="dark"] .hero h1 {
+  background:linear-gradient(135deg,#fff 30%,#6c63ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+[data-theme="light"] .hero h1 {
+  background:linear-gradient(135deg,#1a1f36 20%,#5046e5);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero p{color:var(--text2);font-size:15px;max-width:580px;line-height:1.8;margin-bottom:32px;transition:color .35s}
+.hero-stats{display:flex;gap:40px;flex-wrap:wrap}
+.stat-num{font-size:30px;font-weight:900;color:var(--accent);font-family:'JetBrains Mono',monospace;transition:color .35s}
+.stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px;transition:color .35s}
+
+/* ═══════════════════════════════════════
+   TOPICS GRID
+═══════════════════════════════════════ */
+.topics-grid {
+  padding:36px 52px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:12px;
+}
+.topic-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px 18px;
+  cursor:pointer;
+  transition:all 0.2s;
+  display:flex;align-items:center;gap:12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+[data-theme="dark"] .topic-card { box-shadow:0 1px 6px rgba(0,0,0,0.3); }
+[data-theme="light"] .topic-card { box-shadow:0 1px 6px rgba(80,70,229,0.06); }
+.topic-card:hover {
+  border-color:var(--accent);
+  background:var(--glow);
+  transform:translateY(-2px);
+  box-shadow:var(--shadow);
+}
+.topic-emoji{font-size:22px;flex-shrink:0}
+.topic-info strong{font-size:12px;font-weight:700;display:block;line-height:1.3;color:var(--text);transition:color .35s}
+.topic-info small{font-size:10px;color:var(--text3);transition:color .35s}
+
+/* ═══════════════════════════════════════
+   SECTION
+═══════════════════════════════════════ */
+.sec-header {
+  padding:36px 52px 28px;
+  border-bottom:1px solid var(--border);
+  border-left:4px solid var(--accent);
+  background:var(--bg2);
+  display:flex;align-items:center;gap:18px;
+  position:sticky;top:0;z-index:10;
+  transition:background 0.35s, border-color 0.35s;
+  box-shadow:var(--shadow);
+}
+.sec-emoji{font-size:30px;flex-shrink:0}
+.sec-title{font-size:clamp(17px,2.2vw,24px);font-weight:900;line-height:1.2;color:var(--text);transition:color .35s}
+.sec-module{font-size:11px;color:var(--text3);margin-top:4px;letter-spacing:.5px;transition:color .35s}
+
+.sec-content {
+  padding:36px 52px 20px;
+  max-width:1050px;
+  transition:background 0.35s;
+}
+
+/* content typography */
+.sec-h2 {
+  font-size:17px;font-weight:700;color:var(--text);
+  margin:28px 0 10px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+  transition:color .35s, border-color .35s;
+}
+.sec-h3 {
+  font-size:14px;font-weight:700;color:var(--accent2);
+  margin:18px 0 7px;
+  transition:color .35s;
+}
+.sec-h4 {
+  font-size:12px;font-weight:700;color:var(--text3);
+  text-transform:uppercase;letter-spacing:1px;
+  margin:14px 0 5px;
+  transition:color .35s;
+}
+.sec-p {
+  font-size:14px;color:var(--text2);
+  line-height:1.85;margin:7px 0;
+  transition:color .35s;
+}
+.sec-strong { margin:10px 0; }
+.sec-strong strong {
+  display:inline-block;
+  background:var(--strong-bg);
+  border:1px solid var(--strong-border);
+  border-radius:8px;
+  padding:7px 14px;
+  font-size:13px;
+  color:var(--accent);
+  line-height:1.5;
+  transition:all .35s;
+}
+.sec-list {
+  list-style:none;
+  margin:7px 0 14px 0;
+}
+.sec-list li {
+  display:flex;gap:10px;
+  padding:6px 0;
+  font-size:13.5px;color:var(--text2);
+  border-bottom:1px solid var(--border);
+  line-height:1.65;
+  transition:color .35s, border-color .35s;
+}
+.sec-list li:last-child{border-bottom:none}
+.sec-list li::before {
+  content:'▸';
+  color:var(--accent);font-size:10px;
+  margin-top:4px;flex-shrink:0;
+  transition:color .35s;
+}
+
+/* TABLES */
+.table-wrap {
+  overflow-x:auto;
+  border-radius:10px;
+  border:1px solid var(--border2);
+  margin:14px 0;
+  transition:border-color .35s;
+}
+table{width:100%;border-collapse:collapse}
+th {
+  background:var(--table-head);
+  color:var(--accent);
+  font-size:11.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.8px;
+  padding:10px 14px;text-align:right;
+  transition:background .35s, color .35s;
+}
+td {
+  padding:10px 14px;
+  font-size:13px;color:var(--text2);
+  border-top:1px solid var(--border);
+  transition:color .35s, border-color .35s;
+}
+tr:hover td{background:var(--table-hover)}
+
+/* SECTION NAV */
+.sec-nav {
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 52px 36px;
+  border-top:1px solid var(--border);
+  margin-top:28px;
+  transition:border-color .35s;
+}
+.sec-nav-btn {
+  display:flex;align-items:center;gap:8px;
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:9px 16px;
+  cursor:pointer;
+  font-family:'Cairo',sans-serif;
+  font-size:12px;
+  color:var(--text2);
+  transition:all 0.18s;
+}
+.sec-nav-btn:hover{border-color:var(--accent);color:var(--text);background:var(--glow)}
+
+/* MOBILE */
+.menu-btn {
+  display:none;
+  position:fixed;bottom:20px;left:20px;z-index:200;
+  background:var(--accent);border:none;border-radius:50%;
+  width:50px;height:50px;font-size:20px;cursor:pointer;
+  box-shadow:0 4px 20px rgba(108,99,255,0.4);color:#fff;
+  align-items:center;justify-content:center;
+}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(100%);transition:transform .3s,background .35s,border-color .35s}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-right:0}
+  .hero,.topics-grid,.sec-content,.sec-nav{padding-left:20px;padding-right:20px}
+  .sec-header{padding:22px 20px}
+  .topics-grid{grid-template-columns:1fr 1fr}
+  .menu-btn{display:flex}
+}
+@media(max-width:520px){
+  .topics-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ SIDEBAR ════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-row" style="cursor:pointer" onclick="showLanding()">
+      <div class="brand-icon">🛒</div>
+      <div class="brand-text">
+        <strong>Odoo Notes</strong>
+        <small>Purchase Module</small>
+      </div>
+    </div>
+    <input type="text" class="search-box" placeholder="🔍 ابحث في المواضيع..." id="searchInput" oninput="filterNav(this.value)">
+  </div>
+
+  <!-- Theme Toggle -->
+  <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+    <span class="toggle-icon" id="toggleIcon">🌙</span>
+    <span class="toggle-label" id="toggleLabel">الوضع الليلي</span>
+    <div class="toggle-track">
+      <div class="toggle-knob"></div>
+    </div>
+  </div>
+
+  <div class="nav-label-section">المحتوى</div>
+  
+    <a class="nav-item" href="#sec0" onclick="showSection('sec0')">
+      <span class="nav-icon">🏗️</span>
+      <span class="nav-label">Business of Purchasing</span>
+    </a>
+    <a class="nav-item" href="#sec1" onclick="showSection('sec1')">
+      <span class="nav-icon">🏢</span>
+      <span class="nav-label">Vendors (الموردين)</span>
+    </a>
+    <a class="nav-item" href="#sec2" onclick="showSection('sec2')">
+      <span class="nav-icon">🧩</span>
+      <span class="nav-label">Product Category & Product</span>
+    </a>
+    <a class="nav-item" href="#sec3" onclick="showSection('sec3')">
+      <span class="nav-icon">✅</span>
+      <span class="nav-label">Purchase Request (Approval)</span>
+    </a>
+    <a class="nav-item" href="#sec4" onclick="showSection('sec4')">
+      <span class="nav-icon">🧾</span>
+      <span class="nav-label">Create Your First RFQ</span>
+    </a>
+    <a class="nav-item" href="#sec5" onclick="showSection('sec5')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">On Hand & Forecasted</span>
+    </a>
+    <a class="nav-item" href="#sec6" onclick="showSection('sec6')">
+      <span class="nav-icon">🔒</span>
+      <span class="nav-label">Lock Confirmed Order</span>
+    </a>
+    <a class="nav-item" href="#sec7" onclick="showSection('sec7')">
+      <span class="nav-icon">📝</span>
+      <span class="nav-label">Purchase Order Approval</span>
+    </a>
+    <a class="nav-item" href="#sec8" onclick="showSection('sec8')">
+      <span class="nav-icon">⚠️</span>
+      <span class="nav-label">Warning Messages</span>
+    </a>
+    <a class="nav-item" href="#sec9" onclick="showSection('sec9')">
+      <span class="nav-icon">🧾</span>
+      <span class="nav-label">Control Policy – Vendor Bill Control</span>
+    </a>
+    <a class="nav-item" href="#sec10" onclick="showSection('sec10')">
+      <span class="nav-icon">📄</span>
+      <span class="nav-label">Purchase Agreements – Blanket Orders</span>
+    </a>
+    <a class="nav-item" href="#sec11" onclick="showSection('sec11')">
+      <span class="nav-icon">⚖️</span>
+      <span class="nav-label">Purchase Agreements – Alternatives</span>
+    </a>
+    <a class="nav-item" href="#sec12" onclick="showSection('sec12')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">Purchase Agreements – Purchase Template</span>
+    </a>
+    <a class="nav-item" href="#sec13" onclick="showSection('sec13')">
+      <span class="nav-icon">🔁</span>
+      <span class="nav-label">3-Way Matching (المطابقة الثلاثية)</span>
+    </a>
+    <a class="nav-item" href="#sec14" onclick="showSection('sec14')">
+      <span class="nav-icon">💲</span>
+      <span class="nav-label">Vendor Price List</span>
+    </a>
+    <a class="nav-item" href="#sec15" onclick="showSection('sec15')">
+      <span class="nav-icon">📦</span>
+      <span class="nav-label">Group RFQ (تجميع طلبات عروض الأسعار)</span>
+    </a>
+    <a class="nav-item" href="#sec16" onclick="showSection('sec16')">
+      <span class="nav-icon">🛒</span>
+      <span class="nav-label">Purchase Catalog – Suggest Feature</span>
+    </a>
+    <a class="nav-item" href="#sec17" onclick="showSection('sec17')">
+      <span class="nav-icon">📨</span>
+      <span class="nav-label">Acknowledge Feature في أودو 19</span>
+    </a>
+    <a class="nav-item" href="#sec18" onclick="showSection('sec18')">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">تقارير المشتريات (Purchase Reports)</span>
+    </a>
+</aside>
+
+<!-- ════ MAIN ════ -->
+<main class="main" id="main">
+
+  <!-- LANDING -->
+  <div id="landing">
+    <div class="hero">
+      <div class="hero-tag">📚 Session Notes • Odoo Functional</div>
+      <h1>Purchase Module<br>نوتس المشتريات الكاملة</h1>
+      <p>دليل شامل ومفصّل لجميع مواضيع موديول المشتريات في أودو – بكامل تفاصيل كل سيكشن من Session Overview حتى Common Mistakes</p>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">19</div><div class="stat-label">Topic</div></div>
+        <div class="stat"><div class="stat-num">3</div><div class="stat-label">Purchase Agreements</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Full Details</div></div>
+      </div>
+    </div>
+    <div class="topics-grid" id="topicsGrid"></div>
+  </div>
+
+  <!-- SECTIONS -->
+  
+    <div class="section" id="sec0" style="display:none">
+      <div class="sec-header" style="border-left-color:#6c63ff">
+        <div class="sec-emoji">🏗️</div>
+        <div>
+          <h1 class="sec-title">Business of Purchasing</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Business of purchasing</h2>
+<h2 class="sec-h2">📌 Business of Purchasing</h2>
+<h3 class="sec-h3">1️⃣ مقدمة عامة</h3>
+<ul class="sec-list">
+<li>المشتريات هي</li>
+</ul>
+<p class="sec-strong"><strong>بداية الدورة التشغيلية (Business Cycle)</strong></p>
+<ul class="sec-list">
+<li>في أي شركة.</li>
+<li>بدون مشتريات → لا يوجد مخزون → لا توجد مبيعات.</li>
+<li>تعتبر من أهم الإدارات لأنها:</li>
+<li>ممكن</li>
+</ul>
+<p class="sec-strong"><strong>تقوم الشركة</strong></p>
+<ul class="sec-list">
+<li>وممكن</li>
+</ul>
+<p class="sec-strong"><strong>توقع الشركة</strong></p>
+<ul class="sec-list">
+<li>اختيار أفضل مورد</li>
+<li>الحصول على أفضل جودة مقابل أفضل سعر</li>
+<li>ضمان الالتزام بمواعيد التوريد (Vendor Lead Time)</li>
+</ul>
+<h3 class="sec-h3">2️⃣ أهمية إدارة المشتريات</h3>
+<h4 class="sec-h4">ليه المشتريات خطيرة جدًا؟</h4>
+<ul class="sec-list">
+<li>اختيار مورد سيئ = تأخير في التوريد = خسارة عملاء</li>
+<li>جودة سيئة = مشاكل تشغيلية</li>
+<li>سعر عالي = تقليل هامش الربح</li>
+</ul>
+<h4 class="sec-h4">مثال عملي:</h4>
+<p class="sec-p">شركة اشترت مكاتب رخيصة لتوفير التكلفة → كانت بها حشرات → الموظفين رفضوا الحضور → تأثير مباشر على الإنتاجية.</p>
+<p class="sec-p">المشتريات تؤثر على:</p>
+<ul class="sec-list">
+<li>الربحية</li>
+<li>رضا العملاء</li>
+<li>رضا الموظفين</li>
+<li>سمعة الشركة</li>
+</ul>
+<h3 class="sec-h3">3️⃣ الهيكل الوظيفي لإدارة المشتريات</h3>
+<h4 class="sec-h4">المناصب الأساسية:</h4>
+<p class="sec-strong"><strong>Procurement Manager</strong></p>
+<ul class="sec-list">
+<li>تخطيط المشتريات</li>
+<li>إدارة الموردين</li>
+<li>التفاوض</li>
+<li>اتخاذ القرار النهائي</li>
+</ul>
+<p class="sec-strong"><strong>Procurement Specialist</strong></p>
+<ul class="sec-list">
+<li>تنفيذ عمليات الشراء</li>
+<li>التنسيق مع الموردين</li>
+<li>متابعة التسليم</li>
+</ul>
+<ul class="sec-list">
+<li>Supply Chain</li>
+<li>أو تحت الإدارة المالية</li>
+<li>أو عبر Administrator في الشركات الصغيرة</li>
+</ul>
+<h3 class="sec-h3">4️⃣ متى أقرر أشتري؟ (Purchase Decision Methods)</h3>
+<h4 class="sec-h4">أولًا: Make to Stock (MTS)</h4>
+<p class="sec-p">🔹 أشتري بغرض التخزين</p>
+<p class="sec-p">🔹 أحتفظ بـ Safety Stock</p>
+<p class="sec-p">🔹 يوجد حد أدنى وحد أقصى للمخزون</p>
+<p class="sec-strong"><strong>مثال:</strong></p>
+<ul class="sec-list">
+<li>Minimum Stock = 50 قطعة</li>
+<li>Maximum Stock = 200 قطعة</li>
+<li>عند الوصول لـ 50 → يتم إنشاء أمر شراء</li>
+</ul>
+<p class="sec-p">📊 يتم تحديد الكميات بناءً على:</p>
+<ul class="sec-list">
+<li>خطة المبيعات السنوية</li>
+<li>موسمية السوق</li>
+<li>المساحة التخزينية</li>
+<li>التدفقات النقدية</li>
+</ul>
+<h4 class="sec-h4">ثانيًا: Make to Order (MTO)</h4>
+<p class="sec-p">🔹 أشتري عند وجود طلب عميل فقط</p>
+<p class="sec-p">🔹 لا أحتفظ بمخزون</p>
+<p class="sec-p">🔹 مناسب للمنتجات غالية السعر أو قليلة الطلب</p>
+<p class="sec-strong"><strong>مثال:</strong></p>
+<p class="sec-p">بيع لابتوب موديل معين عند طلب العميل فقط</p>
+<p class="sec-p">يتم:</p>
+<ul class="sec-list">
+<li>استلام الطلب</li>
+<li>البحث عن أفضل مورد</li>
+<li>تحديد ميعاد التسليم</li>
+<li>تنفيذ الشراء</li>
+</ul>
+<h3 class="sec-h3">5️⃣ دورة المشتريات (Purchase Cycle)</h3>
+<h4 class="sec-h4">الدورة الكاملة كالتالي:</h4>
+<p class="sec-p">1️⃣ Purchase Requisition (طلب شراء داخلي)</p>
+<p class="sec-p">2️⃣ Manager Approval (موافقة المدير)</p>
+<p class="sec-p">3️⃣ RFQ – Request for Quotation (طلب عرض سعر)</p>
+<p class="sec-p">4️⃣ Vendor Selection (اختيار المورد)</p>
+<p class="sec-p">5️⃣ Purchase Order (أمر شراء)</p>
+<p class="sec-p">6️⃣ Goods Receipt (استلام البضاعة)</p>
+<p class="sec-p">7️⃣ Vendor Bill (فاتورة المورد)</p>
+<p class="sec-p">8️⃣ Payment (الدفع)</p>
+<h3 class="sec-h3">6️⃣ الفرق بين Purchase Requisition و RFQ</h3>
+<h4 class="sec-h4">🟢 Purchase Requisition</h4>
+<ul class="sec-list">
+<li>طلب داخلي فقط</li>
+<li>لا يتم إرساله لمورد</li>
+<li>يحتاج موافقة مدير</li>
+</ul>
+<h4 class="sec-h4">🟢 RFQ</h4>
+<ul class="sec-list">
+<li>يتم إرساله للموردين</li>
+<li>يستخدم للمقارنة بينهم</li>
+<li>يحتوي على أسعار وشروط</li>
+</ul>
+<h3 class="sec-h3">7️⃣ أنواع الاستخدامات لدورة المشتريات</h3>
+<h4 class="sec-h4">1️⃣ شراء بغرض البيع</h4>
+<p class="sec-p">منتجات الشركة الأساسية</p>
+<h4 class="sec-h4">2️⃣ شراء استهلاكي (Consumption Items)</h4>
+<ul class="sec-list">
+<li>أدوات مكتبية</li>
+<li>شاي وسكر</li>
+<li>مستلزمات نظافة</li>
+<li>أجهزة داخلية</li>
+</ul>
+<p class="sec-p">🔹 غالبًا يكون مسؤول عنها:</p>
+<p class="sec-p">Administrator (Admin)</p>
+<h3 class="sec-h3">8️⃣ التخطيط السنوي للمشتريات</h3>
+<p class="sec-p">يتم اجتماع بين:</p>
+<ul class="sec-list">
+<li>مدير المبيعات</li>
+<li>المدير المالي</li>
+<li>إدارة المشتريات / Supply Chain</li>
+</ul>
+<p class="sec-p">يتم تحديد:</p>
+<ul class="sec-list">
+<li>خطة المبيعات السنوية</li>
+<li>الكميات الشهرية</li>
+<li>التوقعات الموسمية</li>
+<li>خطة التوريد</li>
+</ul>
+<p class="sec-p">📈 الخطة تكون Dynamic (قابلة للتعديل حسب السوق)</p>
+<h3 class="sec-h3">9️⃣ مفاهيم مهمة جدًا</h3>
+<ul class="sec-list">
+<li>Vendor Lead Time</li>
+<li>Customer Lead Time</li>
+<li>Safety Stock</li>
+<li>Make to Stock</li>
+<li>Make to Order</li>
+<li>Procurement Cycle</li>
+<li>Internal Request</li>
+<li>Supply Chain</li>
+<li>Administrator</li>
+</ul>
+<h3 class="sec-h3">🔟 الخلاصة النهائية</h3>
+<p class="sec-p">المشتريات هي:</p>
+<p class="sec-p">🔹 عنصر تحكم في الربحية</p>
+<p class="sec-p">🔹 إدارة استراتيجية وليست تنفيذية فقط</p>
+<p class="sec-p">لو تمت إدارتها صح:</p>
+<p class="sec-p">✔ الشركة تكسب</p>
+<p class="sec-p">✔ المخزون منضبط</p>
+<p class="sec-p">✔ العملاء راضين</p>
+<p class="sec-p">لو تمت إدارتها غلط:</p>
+<p class="sec-p">❌ خسائر</p>
+<p class="sec-p">❌ تعطيل عمليات</p>
+<p class="sec-p">❌ فقدان عملاء</p>
+      </div>
+    </div>
+    <div class="section" id="sec1" style="display:none">
+      <div class="sec-header" style="border-left-color:#00d4aa">
+        <div class="sec-emoji">🏢</div>
+        <div>
+          <h1 class="sec-title">Vendors (الموردين)</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Vendors (الموردين)</h2>
+<h2 class="sec-h2">📘 دليل دراسة شامل: إدارة الموردين في أنظمة ERP</h2>
+<h3 class="sec-h3">Session Overview</h3>
+<p class="sec-p">تتناول هذه الجلسة الأسس العملية والاستراتيجية لإدارة</p>
+<p class="sec-strong"><strong>الموردين (Vendors)</strong></p>
+<p class="sec-p">داخل أنظمة</p>
+<p class="sec-strong"><strong>ERP</strong></p>
+<p class="sec-p">، مع التركيز على:</p>
+<ul class="sec-list">
+<li>أهمية المورد في دورة المشتريات</li>
+<li>آليات اختيار المورد المناسب</li>
+<li>تصنيف الموردين</li>
+<li>تسجيل الموردين داخل النظام</li>
+<li>إعداد البيانات التفصيلية (Contacts, Addresses, Tags)</li>
+<li>إدارة المورد كعميل في نفس الوقت</li>
+<li>فهم الأزرار الذكية (Smart Buttons)</li>
+</ul>
+<h3 class="sec-h3">Main Topics Covered</h3>
+<ul class="sec-list">
+<li>أهمية المورد في دورة المشتريات</li>
+<li>Vendor Checklist ومعايير اختيار المورد</li>
+<li>دور قسم البحث والتطوير (R&D) في تقييم الموردين</li>
+<li>تصنيفات الموردين (داخلي / خارجي / درجات)</li>
+<li>تسجيل المورد داخل النظام</li>
+<li>إدارة بيانات المورد (Contacts – Addresses – Tags)</li>
+<li>تبويب Sales & Purchase</li>
+<li>إدارة المورد كعميل</li>
+<li>Smart Buttons</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h3 class="sec-h3">1️⃣ أهمية المورد في دورة المشتريات</h3>
+<p class="sec-p">المورد هو</p>
+<p class="sec-strong"><strong>نقطة البداية الأساسية</strong></p>
+<p class="sec-p">في دورة المشتريات.</p>
+<h4 class="sec-h4">تعريف المورد</h4>
+<p class="sec-p">المورد هو:</p>
+<h4 class="sec-h4">مخاطر اختيار مورد خاطئ</h4>
+<p class="sec-p">اختيار مورد غير مناسب يؤدي إلى:</p>
+<ul class="sec-list">
+<li>❌ توريد منتج غير مطابق للمواصفات</li>
+<li>❌ تأخير في التسليم</li>
+<li>❌ ضعف الجودة</li>
+<li>❌ غياب الضمان</li>
+<li>❌ تعطيل الإنتاج أو المبيعات</li>
+</ul>
+<p class="sec-p">بالتالي:</p>
+<p class="sec-strong"><strong>المورد الخاطئ = فشل دورة المشتريات بالكامل</strong></p>
+<h3 class="sec-h3">2️⃣ Vendor Checklist (قائمة التحقق للمورد)</h3>
+<p class="sec-p">ليست كل شركة تصلح أن تكون موردًا.</p>
+<p class="sec-p">الشركات الاحترافية تعتمد على</p>
+<p class="sec-strong"><strong>Vendor Checklist</strong></p>
+<p class="sec-p">تتضمن:</p>
+<ul class="sec-list">
+<li>جودة المنتج</li>
+<li>الالتزام بمواعيد التسليم</li>
+<li>القدرة الإنتاجية</li>
+<li>الضمان</li>
+<li>السعر</li>
+<li>الاستقرار المالي</li>
+<li>السمعة السوقية</li>
+</ul>
+<h4 class="sec-h4">في الشركات الصناعية</h4>
+<p class="sec-p">يتم:</p>
+<ul class="sec-list">
+<li>طلب عينات (Samples)</li>
+<li>اختبار المواد الخام</li>
+<li>تجربة المنتج قبل اعتماده</li>
+</ul>
+<h3 class="sec-h3">3️⃣ دور قسم البحث والتطوير (R&D)</h3>
+<p class="sec-p">في المصانع، قسم</p>
+<p class="sec-strong"><strong>Research & Development (R&D)</strong></p>
+<p class="sec-p">يقوم بـ:</p>
+<ul class="sec-list">
+<li>اختبار مواد خام جديدة</li>
+<li>تجربة بدائل لنفس المادة</li>
+<li>تطوير منتج جديد</li>
+<li>التأكد من مطابقة الجودة</li>
+</ul>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">عند تغيير مورد مادة خام، يتم:</p>
+<ul class="sec-list">
+<li>استلام عينة</li>
+<li>اختبارها</li>
+<li>مقارنة الأداء</li>
+<li>اعتمادها أو رفضها</li>
+</ul>
+<h3 class="sec-h3">4️⃣ تصنيفات الموردين</h3>
+<h4 class="sec-h4">أولاً: حسب الموقع</h4>
+<div class="table-wrap"><table>
+<tr><th>النوع</th><th>الوصف</th><th>الاعتبارات المالية</th></tr>
+<tr><td>مورد داخلي</td><td>من داخل الدولة</td><td>دفع بالعملة المحلية</td></tr>
+<tr><td>مورد خارجي</td><td>من خارج الدولة</td><td>تجهيز عملة أجنبية + تحويلات دولية</td></tr>
+</table></div>
+<h4 class="sec-h4">ثانياً: حسب الدرجة</h4>
+<ul class="sec-list">
+<li>A</li>
+<li>B</li>
+<li>C</li>
+</ul>
+<p class="sec-p">يتم التصنيف حسب:</p>
+<ul class="sec-list">
+<li>الأداء</li>
+<li>الجودة</li>
+<li>الالتزام</li>
+</ul>
+<h4 class="sec-h4">ثالثاً: حسب النشاط</h4>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>أجهزة منزلية</li>
+<li>أجهزة كمبيوتر</li>
+<li>مواد خام</li>
+<li>خدمات استشارية</li>
+</ul>
+<h2 class="sec-h2">5️⃣ تسجيل المورد في النظام</h2>
+<p class="sec-p">المورد يمكن تسجيله من:</p>
+<ul class="sec-list">
+<li>موديول</li>
+</ul>
+<p class="sec-strong"><strong>الحسابات (Accounting)</strong></p>
+<ul class="sec-list">
+<li>موديول</li>
+</ul>
+<p class="sec-strong"><strong>المشتريات (Purchase)</strong></p>
+<p class="sec-p">ولا يظهر في المبيعات لأن:</p>
+<h3 class="sec-h3">Step-by-Step: تسجيل مورد جديد</h3>
+<ul class="sec-list">
+<li>الدخول إلى</li>
+</ul>
+<p class="sec-strong"><strong>Purchase Module</strong></p>
+<ul class="sec-list">
+<li>اختيار</li>
+</ul>
+<p class="sec-strong"><strong>Vendors</strong></p>
+<ul class="sec-list">
+<li>الضغط على</li>
+</ul>
+<p class="sec-strong"><strong>New</strong></p>
+<ul class="sec-list">
+<li>تحديد النوع:</li>
+<li>Company</li>
+<li>Person</li>
+<li>إدخال البيانات الأساسية:</li>
+<li>الاسم</li>
+<li>البريد الإلكتروني</li>
+<li>الهاتف</li>
+<li>الدولة</li>
+<li>العنوان</li>
+<li>الموقع الإلكتروني</li>
+<li>الرقم الضريبي (إن وجد)</li>
+</ul>
+<h3 class="sec-h3">Company vs Person</h3>
+<div class="table-wrap"><table>
+<tr><th>Company</th><th>Person</th></tr>
+<tr><td>يمثل الكيان بالكامل</td><td>يمثل فرد تابع لشركة</td></tr>
+<tr><td>لا يظهر حقل Company</td><td>يظهر حقل Company لربطه بشركة</td></tr>
+</table></div>
+<p class="sec-p">إذا تم اختيار</p>
+<p class="sec-strong"><strong>Person</strong></p>
+<p class="sec-p">:</p>
+<ul class="sec-list">
+<li>يظهر حقل لتحديد الشركة التابع لها</li>
+</ul>
+<h2 class="sec-h2">6️⃣ التبويبات (Tabs) داخل المورد</h2>
+<h3 class="sec-h3">🔹 Contacts Tab</h3>
+<p class="sec-p">تستخدم لإضافة الأشخاص داخل الشركة مثل:</p>
+<ul class="sec-list">
+<li>مدير المبيعات</li>
+<li>المدير المالي</li>
+<li>مسؤول المخازن</li>
+<li>خدمة العملاء</li>
+</ul>
+<h4 class="sec-h4">لكل Contact يمكن تحديد:</h4>
+<ul class="sec-list">
+<li>الاسم</li>
+<li>الوظيفة (Job Title)</li>
+<li>البريد الإلكتروني</li>
+<li>الهاتف</li>
+<li>ملاحظات (HTML Field)</li>
+</ul>
+<p class="sec-p">أزرار النافذة:</p>
+<ul class="sec-list">
+<li>Save & Close</li>
+<li>Save & New</li>
+</ul>
+<h3 class="sec-h3">🔹 Invoicing Address</h3>
+<p class="sec-p">عنوان إرسال الفواتير</p>
+<p class="sec-p">غالبًا يكون مقر الإدارة أو الإدارة المالية.</p>
+<h3 class="sec-h3">🔹 Delivery Address</h3>
+<p class="sec-p">عنوان استلام البضاعة</p>
+<p class="sec-p">غالبًا يكون مقر المخازن.</p>
+<h4 class="sec-h4">لماذا يتم الفصل بينهما؟</h4>
+<p class="sec-p">لأن:</p>
+<ul class="sec-list">
+<li>المقر الإداري قد يكون في مدينة</li>
+<li>المخازن في مدينة أخرى</li>
+</ul>
+<h2 class="sec-h2">7️⃣ Tags (الوسوم)</h2>
+<p class="sec-p">تستخدم لتصنيف الموردين.</p>
+<p class="sec-p">أمثلة:</p>
+<ul class="sec-list">
+<li>مورد محلي</li>
+<li>أجهزة منزلية</li>
+<li>B2B</li>
+<li>VIP</li>
+</ul>
+<h4 class="sec-h4">مميزات Tags</h4>
+<ul class="sec-list">
+<li>تعتمد على حقل</li>
+</ul>
+<p class="sec-strong"><strong>Many2Many</strong></p>
+<ul class="sec-list">
+<li>يمكن اختيار أكثر من قيمة</li>
+<li>مفيدة جدًا في:</li>
+<li>التقارير</li>
+<li>التحليلات</li>
+<li>تصفية البيانات</li>
+</ul>
+<h2 class="sec-h2">8️⃣ تبويب Sales & Purchase</h2>
+<p class="sec-p">هذا التبويب يسمح بإدارة المورد إذا كان:</p>
+<h3 class="sec-h3">في حالة المبيعات (عندما يكون عميل)</h3>
+<ul class="sec-list">
+<li>Salesperson المسؤول</li>
+<li>Payment Terms</li>
+<li>Payment Method</li>
+<li>Pricelist</li>
+</ul>
+<h3 class="sec-h3">في حالة المشتريات (عندما يكون مورد)</h3>
+<ul class="sec-list">
+<li>Procurement Responsible</li>
+<li>شروط الدفع له</li>
+<li>طريقة الدفع</li>
+<li>الاتفاقات المالية</li>
+</ul>
+<h2 class="sec-h2">9️⃣ المورد كعميل في نفس الوقت</h2>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>نشتري منه أجهزة تكييف</li>
+<li>نبيع له أجهزة كمبيوتر</li>
+</ul>
+<p class="sec-p">النظام يسمح بفصل:</p>
+<ul class="sec-list">
+<li>شروط البيع</li>
+<li>شروط الشراء</li>
+<li>المسؤولين</li>
+<li>طرق الدفع</li>
+</ul>
+<p class="sec-p">لكل حالة على حدة.</p>
+<h2 class="sec-h2">🔟 Smart Buttons</h2>
+<p class="sec-p">تظهر أعلى شاشة المورد.</p>
+<p class="sec-p">تُستخدم للوصول السريع إلى:</p>
+<ul class="sec-list">
+<li>إجمالي المشتريات</li>
+<li>الفواتير</li>
+<li>عدد أوامر الشراء</li>
+<li>حجم التعاملات</li>
+</ul>
+<h4 class="sec-h4">فائدتها:</h4>
+<ul class="sec-list">
+<li>سرعة الوصول</li>
+<li>تقليل التنقل بين الموديولات</li>
+<li>عرض ملخص شامل عن المورد</li>
+</ul>
+<h2 class="sec-h2">Practical Steps (ملخص عملي سريع)</h2>
+<h4 class="sec-h4">إنشاء مورد احترافي</h4>
+<ul class="sec-list">
+<li>تحديد نوعه (Company / Person)</li>
+<li>إدخال البيانات الأساسية</li>
+<li>إضافة Contacts</li>
+<li>تحديد Invoicing Address</li>
+<li>تحديد Delivery Address</li>
+<li>إضافة Tags للتصنيف</li>
+<li>ضبط إعدادات Sales & Purchase</li>
+<li>حفظ المورد</li>
+<li>مراجعة Smart Buttons بعد أول تعامل</li>
+</ul>
+<h2 class="sec-h2">Important Notes</h2>
+<ul class="sec-list">
+<li>المورد هو بداية دورة المشتريات.</li>
+<li>اختيار مورد خاطئ يضر بالشركة بالكامل.</li>
+<li>لا يتم اختيار المورد عشوائياً.</li>
+<li>المورد قد يكون داخلي أو خارجي.</li>
+<li>المورد قد يكون عميلًا في نفس الوقت.</li>
+<li>Tags مهمة جدًا للتقارير.</li>
+<li>فصل العناوين ضروري للشركات الكبيرة.</li>
+<li>Smart Buttons توفر رؤية تحليلية سريعة.</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">إدارة الموردين ليست مجرد إدخال بيانات داخل النظام، بل هي عملية استراتيجية تشمل:</p>
+<ul class="sec-list">
+<li>اختيار المورد المناسب</li>
+<li>تقييم الجودة</li>
+<li>تصنيف الموردين</li>
+<li>تنظيم بياناتهم</li>
+<li>إدارة العلاقات المالية</li>
+<li>تحليل الأداء</li>
+</ul>
+<p class="sec-p">النظام يدعم:</p>
+<ul class="sec-list">
+<li>تسجيل شركات وأشخاص</li>
+<li>إدارة العناوين المتعددة</li>
+<li>تصنيف الموردين</li>
+<li>إدارة علاقة مزدوجة (مورد/عميل)</li>
+<li>عرض تقارير فورية عبر Smart Buttons</li>
+</ul>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>المورد هو العمود الفقري لدورة المشتريات.</li>
+<li>Vendor Checklist أداة أساسية للاختيار.</li>
+<li>R&D عنصر حاسم في المصانع.</li>
+<li>التصنيف يساعد في التقارير والتحليل.</li>
+<li>النظام مترابط (Integrated System).</li>
+<li>يمكن إدارة المورد كعميل في نفس الوقت.</li>
+<li>Smart Buttons توفر رؤية فورية للأداء.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>لا تعتمد مورد قبل اختبار عينة.</li>
+<li>صنّف الموردين باستخدام Tags.</li>
+<li>افصل بين العناوين الإدارية والمخازن.</li>
+<li>راقب الأداء باستخدام Smart Buttons.</li>
+<li>حدّث بيانات المورد باستمرار.</li>
+<li>وثّق كل تفاصيل التواصل داخل Contacts.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<ul class="sec-list">
+<li>❌ اختيار المورد بناءً على السعر فقط</li>
+<li>❌ عدم اختبار المواد الخام</li>
+<li>❌ عدم تصنيف الموردين</li>
+<li>❌ تجاهل شروط الدفع</li>
+<li>❌ عدم فصل العناوين</li>
+<li>❌ إهمال تحديث بيانات التواصل</li>
+</ul>
+      </div>
+    </div>
+    <div class="section" id="sec2" style="display:none">
+      <div class="sec-header" style="border-left-color:#ff6b6b">
+        <div class="sec-emoji">🧩</div>
+        <div>
+          <h1 class="sec-title">Product Category & Product</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Product Category & Product – إدارة المنتجات وفئاتها</h2>
+<h2 class="sec-h2">📘 دليل دراسي شامل</h2>
+<h2 class="sec-h2">Product Category & Product – إدارة المنتجات وفئاتها في نظام ERP</h2>
+<h3 class="sec-h3">Session Overview</h3>
+<p class="sec-p">في هذه الجلسة نستكمل سلسلة دورة المشتريات، بعد فهم</p>
+<p class="sec-strong"><strong>المورد (Vendor)</strong></p>
+<p class="sec-p">، ننتقل إلى الركيزة التالية في السلسلة:</p>
+<p class="sec-strong"><strong>Product Category & Product</strong></p>
+<p class="sec-p">وهي من أهم أجزاء الـ Implementation، خصوصًا أن:</p>
+<p class="sec-p">⚠️</p>
+<p class="sec-strong"><strong>موديول المخازن (Inventory) هو أصعب موديول في الإعداد</strong></p>
+<p class="sec-p">، وأي خطأ في ضبطه في البداية يؤدي إلى مشكلات كبيرة لاحقًا في:</p>
+<ul class="sec-list">
+<li>الجرد</li>
+<li>التقارير</li>
+<li>التوجيهات المحاسبية</li>
+<li>حركات المخزون</li>
+</ul>
+<h3 class="sec-h3">Main Topics Covered</h3>
+<ul class="sec-list">
+<li>الفرق بين منتجات النشاط والمنتجات الاستهلاكية</li>
+<li>أنواع المنتجات (Goods – Consumable – Service – Combo)</li>
+<li>الهيكل الهرمي لفئات المنتجات (Parent / Child)</li>
+<li>تسجيل Product Category</li>
+<li>تسجيل Product</li>
+<li>Track Inventory وتأثيره</li>
+<li>Internal Reference & Barcode</li>
+<li>الفرق بين V17 و V18 في أنواع المنتجات</li>
+<li>Smart Buttons داخل الفئات</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">أولاً: مفهوم المنتج (Product)</h2>
+<h3 class="sec-h3">🔹 ما هو المنتج؟</h3>
+<p class="sec-p">هو أي عنصر يتم تسجيله داخل النظام سواء كان:</p>
+<ul class="sec-list">
+<li>سلعة للبيع</li>
+<li>مادة خام</li>
+<li>منتج استهلاكي</li>
+<li>خدمة</li>
+</ul>
+<h3 class="sec-h3">🔹 نشاط الشركة vs المنتجات الاستهلاكية</h3>
+<h4 class="sec-h4">1️⃣ منتجات نشاط الشركة</h4>
+<p class="sec-p">هي المنتجات التي يتم شراؤها</p>
+<p class="sec-strong"><strong>بغرض إعادة البيع وتحقيق ربح</strong></p>
+<p class="sec-p">.</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>شركة أجهزة كهربائية → تبيع تكييفات، ثلاجات، لابتوبات</li>
+</ul>
+<p class="sec-p">✔️ الهدف: الربح</p>
+<p class="sec-p">✔️ يتم تتبعها مخزنيًا ومحاسبيًا</p>
+<h4 class="sec-h4">2️⃣ المنتجات الاستهلاكية</h4>
+<p class="sec-p">منتجات يتم شراؤها</p>
+<p class="sec-strong"><strong>بغرض الاستخدام الداخلي فقط</strong></p>
+<p class="sec-p">.</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>أدوات نظافة</li>
+<li>شاي وقهوة</li>
+<li>مكاتب وكراسي</li>
+<li>لابتوبات للموظفين</li>
+</ul>
+<p class="sec-p">✔️ الهدف: الاستخدام</p>
+<p class="sec-p">❌ ليست بغرض البيع</p>
+<h3 class="sec-h3">قاعدة ذهبية</h3>
+<p class="sec-p">لو المنتج جاي بغرض الاستخدام = منتج استهلاكي</p>
+<h2 class="sec-h2">ثانياً: أنواع المنتجات (Product Types)</h2>
+<h3 class="sec-h3">1️⃣ Goods (البضائع)</h3>
+<p class="sec-p">في الإصدارات الحديثة (V18+) تم توحيد المصطلحات تحت اسم:</p>
+<p class="sec-strong"><strong>Goods</strong></p>
+<p class="sec-p">لكن يتم التمييز بين نوعين:</p>
+<h4 class="sec-h4">🔹 Goods + Track Inventory</h4>
+<p class="sec-p">= منتج مخزني (Storable سابقًا)</p>
+<p class="sec-p">خصائصه:</p>
+<ul class="sec-list">
+<li>يتم تتبع الكميات</li>
+<li>له رصيد (On Hand)</li>
+<li>له Expected Quantity</li>
+<li>له Reordering Rules</li>
+<li>له تأثير محاسبي</li>
+<li>يمكن عمل جرد له</li>
+</ul>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>تكييف LG</li>
+<li>لابتوب</li>
+<li>موبايل</li>
+</ul>
+<h4 class="sec-h4">🔹 Goods بدون Track Inventory</h4>
+<p class="sec-p">= Consumable (استهلاكي سابقًا)</p>
+<p class="sec-p">خصائصه:</p>
+<ul class="sec-list">
+<li>لا يتم عمل جرد فعلي له</li>
+<li>لا يُنشئ حركة محاسبية مخزنية</li>
+<li>لا يتم تطبيق إعادة طلب تلقائي عليه افتراضيًا</li>
+<li>يُستخدم داخليًا</li>
+</ul>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>سكر</li>
+<li>منظفات</li>
+<li>أدوات مكتبية</li>
+</ul>
+<h3 class="sec-h3">لماذا لا يكون له تأثير محاسبي؟</h3>
+<p class="sec-p">لأنه:</p>
+<ul class="sec-list">
+<li>يتم استلامه</li>
+<li>لا يتم بيعه</li>
+<li>يُستهلك مباشرة</li>
+</ul>
+<p class="sec-p">لو تم إعطاؤه قيمة مخزنية كاملة بدون خروج مقابل → سيؤثر على الميزانية بشكل غير منطقي.</p>
+<h3 class="sec-h3">ملاحظة مهمة</h3>
+<p class="sec-p">بعض الشركات الكبيرة:</p>
+<ul class="sec-list">
+<li>تقوم بتتبع المنتجات الاستهلاكية مخزنيًا</li>
+<li>خصوصًا لو لديها فروع كثيرة</li>
+<li>لمراقبة استهلاك كل فرع</li>
+</ul>
+<h3 class="sec-h3">2️⃣ Service (منتج خدمي)</h3>
+<p class="sec-p">منتج غير ملموس.</p>
+<p class="sec-p">أمثلة:</p>
+<ul class="sec-list">
+<li>خدمة صيانة</li>
+<li>خدمة توصيل</li>
+<li>كورسات</li>
+<li>استشارات</li>
+</ul>
+<p class="sec-p">✔️ لا يوجد له مخزون</p>
+<p class="sec-p">✔️ لا يتم تتبع كميات</p>
+<h3 class="sec-h3">3️⃣ Combo</h3>
+<p class="sec-p">يستخدم عندما يكون المنتج يحتوي على اختيارات.</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>وجبة + اختيار (بطاطس أو مشروب)</li>
+<li>عرض جهاز + ملحق مجاني</li>
+</ul>
+<p class="sec-p">يُستخدم أكثر في:</p>
+<ul class="sec-list">
+<li>المطاعم</li>
+<li>نقاط البيع</li>
+<li>العروض التجارية</li>
+</ul>
+<h2 class="sec-h2">ثالثاً: Product Category (فئات المنتجات)</h2>
+<h3 class="sec-h3">لماذا نبدأ بالفئات أولاً في Implementation؟</h3>
+<p class="sec-p">لأن:</p>
+<ul class="sec-list">
+<li>الفئات تؤثر على التقارير</li>
+<li>الفئات تؤثر على التوجيهات المحاسبية</li>
+<li>الفئات تنظم المنتجات</li>
+<li>الفئات تمنع العشوائية</li>
+</ul>
+<p class="sec-p">⚠️ لو لم يتم ضبط الفئات جيدًا من البداية → ستحدث مشاكل كبيرة لاحقًا.</p>
+<h2 class="sec-h2">الهيكل الهرمي للفئات (Parent / Child Structure)</h2>
+<p class="sec-p">يتم تنظيم الفئات بنظام:</p>
+<h3 class="sec-h3">مثال عملي</h3>
+<h4 class="sec-h4">الجد:</h4>
+<p class="sec-p">الأجهزة المنزلية</p>
+<h4 class="sec-h4">الأب:</h4>
+<ul class="sec-list">
+<li>LG</li>
+<li>Toshiba</li>
+</ul>
+<h4 class="sec-h4">الابن:</h4>
+<ul class="sec-list">
+<li>Air Conditioner</li>
+<li>Microwave</li>
+<li>Refrigerator</li>
+</ul>
+<h4 class="sec-h4">الشكل الهرمي يكون كالتالي:</h4>
+<p class="sec-p">الأجهزة المنزلية</p>
+<p class="sec-p">↳ LG</p>
+<p class="sec-p">↳ Air Conditioner</p>
+<p class="sec-p">↳ Toshiba</p>
+<p class="sec-p">↳ Microwave</p>
+<h3 class="sec-h3">مثال آخر (قطاع اللابتوبات)</h3>
+<p class="sec-p">Laptop</p>
+<p class="sec-p">↳ Apple</p>
+<p class="sec-p">↳ Gaming</p>
+<p class="sec-p">↳ Business</p>
+<p class="sec-p">↳ Study</p>
+<h3 class="sec-h3">لماذا الهيكل الهرمي مهم؟</h3>
+<ul class="sec-list">
+<li>استخراج تقارير حسب الفئة</li>
+<li>تجميع المنتجات</li>
+<li>توجيهات محاسبية حسب الفئة</li>
+<li>تنظيم البيانات</li>
+</ul>
+<h2 class="sec-h2">Step-by-Step: إنشاء Product Category</h2>
+<ul class="sec-list">
+<li>الدخول إلى Module المشتريات أو المخازن</li>
+<li>Configuration</li>
+<li>اختيار Categories</li>
+<li>حذف الفئات الافتراضية (إن لزم)</li>
+<li>إنشاء الفئة الرئيسية</li>
+<li>إنشاء الفئات الفرعية وربطها بـ Parent Category</li>
+</ul>
+<h2 class="sec-h2">رابعاً: تسجيل المنتج (Product Creation)</h2>
+<h3 class="sec-h3">يمكن تسجيل المنتج من:</h3>
+<ul class="sec-list">
+<li>Sales</li>
+<li>Purchase</li>
+<li>Accounting</li>
+<li>Inventory</li>
+<li>Manufacturing</li>
+<li>POS</li>
+</ul>
+<p class="sec-p">❌ لا يمكن تسجيله من HR</p>
+<h2 class="sec-h2">Step-by-Step: إنشاء منتج</h2>
+<ul class="sec-list">
+<li>الدخول إلى Products</li>
+<li>الضغط على New</li>
+<li>إدخال:</li>
+<li>Product Name</li>
+<li>Product Type</li>
+<li>Sales (✓ أو ✗)</li>
+<li>Purchase (✓ أو ✗)</li>
+<li>Category</li>
+<li>Internal Reference</li>
+<li>Barcode (اختياري)</li>
+<li>Sales Price</li>
+</ul>
+<h2 class="sec-h2">أهم الحقول داخل المنتج</h2>
+<h3 class="sec-h3">🔹 Product Name</h3>
+<p class="sec-p">حقل نصي (Text Field)</p>
+<p class="sec-p">⚠️ لا يُستخدم لبناء قواعد برمجية لأنه قابل للتغيير.</p>
+<h3 class="sec-h3">🔹 Internal Reference</h3>
+<p class="sec-p">هو الكود الداخلي للمنتج.</p>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">FG-AC-001</p>
+<p class="sec-p">✔️ يُستخدم في:</p>
+<ul class="sec-list">
+<li>البحث</li>
+<li>التقارير</li>
+<li>التمييز بين المنتجات المتشابهة</li>
+</ul>
+<h3 class="sec-h3">🔹 Barcode</h3>
+<p class="sec-p">يُستخدم في:</p>
+<ul class="sec-list">
+<li>نقاط البيع</li>
+<li>السوبر ماركت</li>
+<li>الصيدليات</li>
+</ul>
+<h3 class="sec-h3">🔹 Sales Checkbox</h3>
+<p class="sec-p">إذا كان المنتج يُباع → ✔️</p>
+<p class="sec-p">إذا لم يكن يُباع (مثل مادة خام) → ✗</p>
+<h3 class="sec-h3">🔹 Purchase Checkbox</h3>
+<p class="sec-p">إذا كان المنتج يُشترى → ✔️</p>
+<p class="sec-p">إذا لم يكن يُشترى → ✗</p>
+<h3 class="sec-h3">🔹 Track Inventory</h3>
+<p class="sec-p">إذا تم تفعيله:</p>
+<ul class="sec-list">
+<li>يظهر:</li>
+<li>On Hand Quantity</li>
+<li>Forecast Quantity</li>
+<li>Reordering Rules</li>
+</ul>
+<h2 class="sec-h2">Smart Buttons داخل الفئات</h2>
+<p class="sec-p">عند الدخول إلى Category:</p>
+<ul class="sec-list">
+<li>يظهر عدد المنتجات داخلها</li>
+<li>يشمل منتجات الفئات الفرعية أيضًا</li>
+</ul>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">لو سجلت منتج تحت:</p>
+<p class="sec-p">LG → Air Conditioner</p>
+<p class="sec-p">سيظهر:</p>
+<ul class="sec-list">
+<li>1 في Air Conditioner</li>
+<li>1 في LG</li>
+<li>1 في الأجهزة المنزلية</li>
+</ul>
+<p class="sec-p">لكن:</p>
+<p class="sec-p">التأثير المحاسبي الحقيقي يكون من المنتج نفسه وليس العدّ فقط.</p>
+<h2 class="sec-h2">الفرق بين V17 و V18</h2>
+<div class="table-wrap"><table>
+<tr><th>قبل V18</th><th>بعد V18</th></tr>
+<tr><td>Storable</td><td>Goods + Track Inventory</td></tr>
+<tr><td>Consumable</td><td>Goods بدون Track Inventory</td></tr>
+<tr><td>Service</td><td>Service</td></tr>
+</table></div>
+<p class="sec-p">تم تبسيط المصطلحات لكن الفكرة لم تتغير.</p>
+<h2 class="sec-h2">Practical Understanding</h2>
+<h4 class="sec-h4">منتج تكييف LG 1.5 حصان</h4>
+<ul class="sec-list">
+<li>Type: Goods</li>
+<li>Track Inventory: ✓</li>
+<li>Sales: ✓</li>
+<li>Purchase: ✓</li>
+<li>Category: الأجهزة المنزلية → LG → Air Conditioner</li>
+<li>Internal Reference: FG-AC-001</li>
+</ul>
+<h4 class="sec-h4">منتج شاي للبوفيه</h4>
+<ul class="sec-list">
+<li>Type: Goods</li>
+<li>Track Inventory: ✗</li>
+<li>Sales: ✗</li>
+<li>Purchase: ✓</li>
+<li>Category: Consumables</li>
+</ul>
+<h2 class="sec-h2">Important Notes</h2>
+<ul class="sec-list">
+<li>لا تبدأ بإدخال المنتجات قبل ضبط الفئات.</li>
+<li>Product Name حقل نصي لا يعتمد عليه برمجيًا.</li>
+<li>Track Inventory هو الفرق الحقيقي بين المخزني والاستهلاكي.</li>
+<li>الفئات تؤثر لاحقًا على الحسابات.</li>
+<li>Smart Buttons تعكس التجميع الهرمي.</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">إدارة المنتجات تعتمد على ركيزتين أساسيتين:</p>
+<p class="sec-p">1️⃣ Product Category → التنظيم</p>
+<p class="sec-p">2️⃣ Product → التنفيذ الفعلي</p>
+<p class="sec-p">التمييز بين:</p>
+<ul class="sec-list">
+<li>منتج نشاط</li>
+<li>منتج استهلاكي</li>
+<li>منتج خدمي</li>
+</ul>
+<p class="sec-p">هو أساس نجاح دورة:</p>
+<p class="sec-p">المشتريات + المخازن + المبيعات + الحسابات</p>
+<p class="sec-p">أي خطأ في ضبط:</p>
+<ul class="sec-list">
+<li>نوع المنتج</li>
+<li>الفئة</li>
+<li>Track Inventory</li>
+</ul>
+<p class="sec-p">سيؤدي إلى مشاكل كبيرة في الجرد والتقارير لاحقًا.</p>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>Implementation يبدأ بالفئات وليس المنتجات.</li>
+<li>Goods + Track Inventory = منتج مخزني.</li>
+<li>Goods فقط = منتج استهلاكي.</li>
+<li>الفئات تعمل بهيكل هرمي.</li>
+<li>Internal Reference أهم من اسم المنتج.</li>
+<li>الموديولات مترابطة بالكامل.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>خطط للفئات قبل إدخال المنتجات.</li>
+<li>استخدم هيكل Parent/Child واضح.</li>
+<li>لا تعتمد على اسم المنتج في أي Logic.</li>
+<li>استخدم Internal Reference بنظام موحد.</li>
+<li>فعّل Track Inventory فقط عند الحاجة الفعلية.</li>
+<li>راجع الهيكل مع العميل قبل التنفيذ.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<p class="sec-p">❌ إدخال منتجات قبل إنشاء الفئات</p>
+<p class="sec-p">❌ خلط المنتجات الاستهلاكية بالمخزنية</p>
+<p class="sec-p">❌ عدم استخدام Internal Reference</p>
+<p class="sec-p">❌ الاعتماد على اسم المنتج في البرمجة</p>
+<p class="sec-p">❌ تفعيل Track Inventory بدون فهم</p>
+      </div>
+    </div>
+    <div class="section" id="sec3" style="display:none">
+      <div class="sec-header" style="border-left-color:#ffd93d">
+        <div class="sec-emoji">✅</div>
+        <div>
+          <h1 class="sec-title">Purchase Request (Approval)</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Purchase Request (Approval) – إدارة طلبات الشراء عبر نظام الموافقات</h2>
+<h2 class="sec-h2">📘 دليل دراسي شامل</h2>
+<h2 class="sec-h2">Purchase Request (Approval) – إدارة طلبات الشراء عبر نظام الموافقات</h2>
+<h3 class="sec-h3">Session Overview</h3>
+<p class="sec-p">بعد فهم:</p>
+<ul class="sec-list">
+<li>المورد (Vendor)</li>
+<li>المنتج (Product)</li>
+<li>فئة المنتج (Product Category)</li>
+</ul>
+<p class="sec-p">نبدأ الآن تنفيذ دورة المشتريات فعليًا على النظام من خلال:</p>
+<p class="sec-strong"><strong>Purchase Request باستخدام موديول Approvals</strong></p>
+<p class="sec-p">الفكرة الأساسية:</p>
+<p class="sec-p">موظف يطلب → مدير يوافق → إدارة أعلى تعتمد → المشتريات تُصدر RFQ → ثم Purchase Order</p>
+<p class="sec-p">⚠️ ملاحظة مهمة جدًا:</p>
+<p class="sec-p">لا يتم اختبار الدورة باستخدام</p>
+<p class="sec-strong"><strong>Administrator</strong></p>
+<p class="sec-p">لأن ذلك يُخفي مشاكل الصلاحيات.</p>
+<h3 class="sec-h3">Main Topics Covered</h3>
+<ul class="sec-list">
+<li>إنشاء Users وربطهم بـ Employees</li>
+<li>الفرق بين Purchase Request و RFQ و Purchase Order</li>
+<li>استخدام موديول Approvals بدل موديولات خارجية</li>
+<li>إعداد Approval Category</li>
+<li>Required Approvals & Approve Sequence</li>
+<li>Self-Service Logic</li>
+<li>إنشاء RFQ من طلب الموافقة</li>
+<li>دمج الطلبات في نفس RFQ</li>
+<li>سيناريو شراء بضاعة للبيع</li>
+<li>سيناريو شراء أصول ثابتة / استخدام داخلي</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">أولاً: لماذا لا نستخدم Administrator في التجربة؟</h2>
+<p class="sec-p">لأن:</p>
+<ul class="sec-list">
+<li>حساب Admin مفتوح الصلاحيات</li>
+<li>قد يُخفي قيود حقيقية سيواجهها الموظف</li>
+<li>لا يعكس الدورة الفعلية داخل الشركة</li>
+</ul>
+<p class="sec-p">✔️ القاعدة الذهبية:</p>
+<h2 class="sec-h2">ثانياً: إعداد المستخدمين (Users Setup)</h2>
+<h3 class="sec-h3">السيناريو</h3>
+<p class="sec-p">لدينا 3 أدوار:</p>
+<ul class="sec-list">
+<li>موظف يطلب (Requester)</li>
+<li>مدير يوافق (Manager)</li>
+<li>مشتريات تنفذ (Procurement)</li>
+</ul>
+<h3 class="sec-h3">Step-by-Step: إنشاء المستخدمين</h3>
+<ul class="sec-list">
+<li>الدخول إلى Settings</li>
+<li>Users</li>
+<li>Create New User</li>
+<li>إدخال:</li>
+<li>Name</li>
+<li>Email</li>
+<li>Password</li>
+<li>تثبيت:</li>
+<li>Employees Module</li>
+<li>Approvals Module</li>
+</ul>
+<h3 class="sec-h3">أهمية ربط User بـ Employee</h3>
+<p class="sec-p">عند الضغط على:</p>
+<p class="sec-p">يتم:</p>
+<ul class="sec-list">
+<li>ربط المستخدم بموظف</li>
+<li>تحديد المدير المباشر</li>
+<li>تفعيل الهيكل الإداري</li>
+<li>تمكين الموافقات المبنية على Manager</li>
+</ul>
+<p class="sec-p">⚠️ بدون هذا الربط → لن تعمل دورة الموافقات بشكل صحيح.</p>
+<h2 class="sec-h2">ثالثاً: الفرق بين Purchase Request و RFQ و Purchase Order</h2>
+<div class="table-wrap"><table>
+<tr><th>المرحلة</th><th>الطبيعة</th><th>الهدف</th></tr>
+<tr><td>Purchase Request</td><td>داخلي (Internal)</td><td>طلب احتياج</td></tr>
+<tr><td>RFQ</td><td>خارجي (عرض سعر)</td><td>طلب عرض من المورد</td></tr>
+<tr><td>Purchase Order</td><td>رسمي</td><td>أمر شراء نهائي</td></tr>
+</table></div>
+<h3 class="sec-h3">التسلسل الصحيح</h3>
+<p class="sec-p">1️⃣ موظف يعمل</p>
+<p class="sec-strong"><strong>Purchase Request</strong></p>
+<p class="sec-p">2️⃣ مدير يوافق</p>
+<p class="sec-p">3️⃣ يتم إنشاء</p>
+<p class="sec-strong"><strong>RFQ</strong></p>
+<p class="sec-p">4️⃣ يتم تأكيده إلى</p>
+<p class="sec-strong"><strong>Purchase Order</strong></p>
+<p class="sec-p">5️⃣ استلام وفوترة</p>
+<h2 class="sec-h2">رابعاً: استخدام موديول Approvals</h2>
+<p class="sec-p">بدلاً من استخدام موديولات خارجية مدفوعة مثل:</p>
+<ul class="sec-list">
+<li>Purchase Request Add-ons</li>
+</ul>
+<p class="sec-p">يمكن استخدام الموديول الافتراضي:</p>
+<h2 class="sec-h2">Approval Category (فئة الموافقات)</h2>
+<p class="sec-p">هي القالب الذي يحدد:</p>
+<ul class="sec-list">
+<li>نوع الطلب</li>
+<li>الحقول المطلوبة</li>
+<li>عدد الموافقات</li>
+<li>ترتيب الموافقة</li>
+</ul>
+<h3 class="sec-h3">Step-by-Step: إنشاء Approval Category</h3>
+<ul class="sec-list">
+<li>الدخول إلى Approvals</li>
+<li>Configuration</li>
+<li>Approval Categories</li>
+<li>Create</li>
+</ul>
+<h4 class="sec-h4">إعدادات مهمة:</h4>
+<ul class="sec-list">
+<li>Name (مثلاً: Purchase Request)</li>
+<li>Automated Sequence (PR001, PR002...)</li>
+<li>Required Fields:</li>
+<li>Product (Required)</li>
+<li>Quantity (Required)</li>
+<li>Approvers:</li>
+<li>تحديد الأشخاص</li>
+<li>تحديد Required</li>
+</ul>
+<h2 class="sec-h2">Required Approvals</h2>
+<p class="sec-p">عند اختيار:</p>
+<p class="sec-p">✔️ Required</p>
+<p class="sec-p">يعني:</p>
+<ul class="sec-list">
+<li>لا يكتمل الطلب بدون موافقة هذا الشخص</li>
+</ul>
+<h2 class="sec-h2">Approve Sequence</h2>
+<p class="sec-p">إذا تم تفعيل:</p>
+<p class="sec-p">فهذا يعني:</p>
+<ul class="sec-list">
+<li>يجب موافقة المدير المباشر أولاً</li>
+<li>ثم المدير الأعلى</li>
+<li>لا يمكن تخطي الترتيب</li>
+</ul>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>المدير المالي</li>
+<li>المدير العام</li>
+<li>CEO</li>
+</ul>
+<h2 class="sec-h2">Self-Service Logic</h2>
+<p class="sec-p">قد لا يكون للموظف صلاحية كاملة على موديول Approvals</p>
+<p class="sec-p">ومع ذلك يستطيع:</p>
+<ul class="sec-list">
+<li>إنشاء طلب</li>
+<li>إرساله للموافقة</li>
+</ul>
+<p class="sec-p">لأن:</p>
+<p class="sec-p">وهذا يسمى:</p>
+<p class="sec-strong"><strong>Self-Service Flow</strong></p>
+<h2 class="sec-h2">السيناريو الأول</h2>
+<h3 class="sec-h3">شراء بضاعة بغرض البيع</h3>
+<h4 class="sec-h4">الدورة:</h4>
+<ul class="sec-list">
+<li>موظف مبيعات يطلب</li>
+<li>مدير المبيعات يوافق</li>
+<li>المشتريات تنشئ RFQ</li>
+</ul>
+<h3 class="sec-h3">ماذا يحدث بعد الموافقة؟</h3>
+<p class="sec-p">يظهر زر:</p>
+<p class="sec-p">عند الضغط عليه:</p>
+<ul class="sec-list">
+<li>يتم إنشاء Request for Quotation</li>
+<li>يتم تحديد المورد</li>
+<li>يتم نقل المنتج والكمية</li>
+</ul>
+<h2 class="sec-h2">نقطة مهمة جدًا</h2>
+<p class="sec-p">إذا:</p>
+<ul class="sec-list">
+<li>تم إنشاء RFQ</li>
+<li>ولم يتم تأكيده بعد</li>
+<li>ثم تم عمل Purchase Request جديد لنفس المنتج</li>
+</ul>
+<p class="sec-p">🔁 النظام لا ينشئ RFQ جديد</p>
+<p class="sec-p">بل:</p>
+<p class="sec-p">وذلك لتجميع التفاوض مع المورد.</p>
+<h2 class="sec-h2">السيناريو الثاني</h2>
+<h3 class="sec-h3">شراء أصول ثابتة أو استخدام داخلي</h3>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>موظف حسابات يريد Office Chair</li>
+<li>مديره يوافق</li>
+<li>المدير العام يوافق</li>
+<li>CEO يعتمد</li>
+<li>المشتريات تنفذ</li>
+</ul>
+<h3 class="sec-h3">إنشاء Approval Category مختلفة</h3>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">اسمها:</p>
+<p class="sec-p">Purchase Assets</p>
+<h4 class="sec-h4">إعدادها:</h4>
+<ul class="sec-list">
+<li>Approver 1: المدير المباشر (Required)</li>
+<li>Approver 2: GM (Required)</li>
+<li>Approver 3: CEO (Required)</li>
+<li>Minimum Approvals = 3</li>
+<li>Approve Sequence = Enabled</li>
+</ul>
+<p class="sec-p">⚠️ مهم جدًا:</p>
+<p class="sec-p">Minimum Approvals</p>
+<p class="sec-p">يجب أن يساوي عدد الـ Required Approvers</p>
+<h2 class="sec-h2">دعم الطلب بالمستندات</h2>
+<p class="sec-p">يمكن للموظف:</p>
+<ul class="sec-list">
+<li>إرفاق صورة</li>
+<li>إرفاق لينك</li>
+<li>إرفاق مواصفات</li>
+</ul>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">رابط كرسي مكتب من موقع IKEA</p>
+<p class="sec-p">أو صورة المنتج المطلوب</p>
+<p class="sec-p">هذا يساعد:</p>
+<ul class="sec-list">
+<li>المدير في التقييم</li>
+<li>المشتريات في التنفيذ الدقيق</li>
+</ul>
+<h2 class="sec-h2">دور المشتريات في النهاية</h2>
+<p class="sec-p">بعد اكتمال الموافقات:</p>
+<ul class="sec-list">
+<li>الدخول إلى Approvals</li>
+<li>الضغط على Create RFQ</li>
+<li>متابعة دورة الشراء الرسمية</li>
+</ul>
+<h2 class="sec-h2">Practical Flow Summary</h2>
+<h3 class="sec-h3">دورة كاملة مختصرة</h3>
+<ul class="sec-list">
+<li>User Login (Requester)</li>
+<li>Create Approval Request</li>
+<li>Submit</li>
+<li>Manager Approves</li>
+<li>Higher Manager Approves (Sequential)</li>
+<li>Procurement Logs In</li>
+<li>Create RFQ</li>
+<li>Continue Purchase Cycle</li>
+</ul>
+<h2 class="sec-h2">Important Notes</h2>
+<ul class="sec-list">
+<li>لا تستخدم Admin لاختبار الدورة</li>
+<li>اربط كل User بـ Employee</li>
+<li>استخدم Approvals بدل موديولات خارجية إن أمكن</li>
+<li>افصل بين:</li>
+<li>طلب بضاعة للبيع</li>
+<li>طلب أصول ثابتة</li>
+<li>فعل Approve Sequence إذا كان هناك تسلسل إداري حقيقي</li>
+<li>استخدم Attachments لتوضيح الطلب</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">موديول</p>
+<p class="sec-strong"><strong>Approvals</strong></p>
+<p class="sec-p">يسمح لك ببناء:</p>
+<ul class="sec-list">
+<li>دورة طلب شراء داخلية</li>
+<li>نظام موافقات منظم</li>
+<li>تسلسل إداري واضح</li>
+<li>تحويل الطلبات إلى RFQ تلقائيًا</li>
+</ul>
+<p class="sec-p">وهو يغني في كثير من الحالات عن:</p>
+<ul class="sec-list">
+<li>موديولات Purchase Request المدفوعة</li>
+</ul>
+<p class="sec-p">النظام يدعم:</p>
+<ul class="sec-list">
+<li>موافقات متعددة</li>
+<li>موافقات إلزامية</li>
+<li>ترتيب موافقة</li>
+<li>إشعارات</li>
+<li>دمج الطلبات في نفس RFQ</li>
+</ul>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>Purchase Request إجراء داخلي.</li>
+<li>Approvals هو الحل الافتراضي لإدارته.</li>
+<li>Required Approvers تمنع تخطي الموافقات.</li>
+<li>Approve Sequence يحترم الهيكل الإداري.</li>
+<li>RFQ يتم إنشاؤه بعد اكتمال الموافقات.</li>
+<li>الطلبات المتكررة تندمج في نفس RFQ.</li>
+<li>Attachments ترفع جودة التنفيذ.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>أنشئ Approval Category منفصلة لكل نوع طلب.</li>
+<li>استخدم Approve Sequence في الشركات الكبيرة.</li>
+<li>لا تخلط بين دورة شراء بضاعة ودورة شراء أصول.</li>
+<li>اجعل Minimum Approvals مطابق لعدد Required.</li>
+<li>استخدم Users حقيقيين في الاختبار.</li>
+<li>فعّل Notifications أو Activities لضمان المتابعة.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<p class="sec-p">❌ تجربة الدورة باستخدام Admin</p>
+<p class="sec-p">❌ عدم ربط User بـ Employee</p>
+<p class="sec-p">❌ عدم تفعيل Required Approvers</p>
+<p class="sec-p">❌ خطأ في Minimum Approvals</p>
+<p class="sec-p">❌ تجاهل Approve Sequence</p>
+<p class="sec-p">❌ استخدام موديولات مدفوعة بدون الحاجة</p>
+<p class="sec-p">❌ إنشاء RFQ يدويًا بدون الرجوع للموافقة</p>
+      </div>
+    </div>
+    <div class="section" id="sec4" style="display:none">
+      <div class="sec-header" style="border-left-color:#3b82f6">
+        <div class="sec-emoji">🧾</div>
+        <div>
+          <h1 class="sec-title">Create Your First RFQ</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Create Your First RFQ – إنشاء وإدارة أول طلب عرض سعر</h2>
+<h2 class="sec-h2">📘 دليل دراسي شامل</h2>
+<h2 class="sec-h2">Create Your First RFQ – إنشاء وإدارة أول طلب عرض سعر</h2>
+<h3 class="sec-h3">Session Overview</h3>
+<p class="sec-p">بعد ما أنهينا:</p>
+<p class="sec-strong"><strong>Purchase Request (طلب شراء داخلي)</strong></p>
+<ul class="sec-list">
+<li>تحويله عبر</li>
+</ul>
+<p class="sec-strong"><strong>Approvals</strong></p>
+<p class="sec-p">ننتقل الآن إلى المرحلة التالية في دورة المشتريات:</p>
+<p class="sec-strong"><strong>Request for Quotation (RFQ) – طلب عرض سعر</strong></p>
+<p class="sec-p">ثم تحويله إلى:</p>
+<p class="sec-strong"><strong>Purchase Order (PO) – أمر شراء رسمي</strong></p>
+<p class="sec-p">سنشرح الدورة بالكامل من:</p>
+<ul class="sec-list">
+<li>إنشاء RFQ</li>
+<li>التواصل مع المورد</li>
+<li>تعديل البيانات</li>
+<li>استخدام Sections & Notes</li>
+<li>تأكيد الأمر</li>
+<li>استلام البضاعة</li>
+<li>إنشاء فاتورة المورد</li>
+</ul>
+<h3 class="sec-h3">Main Topics Covered</h3>
+<ul class="sec-list">
+<li>الفرق بين RFQ و Purchase Order</li>
+<li>Order Deadline</li>
+<li>Expected Arrival</li>
+<li>Vendor Reference</li>
+<li>Ask Confirmation & Receipt Reminder</li>
+<li>استخدام Catalog</li>
+<li>Sections & Notes</li>
+<li>Terms & Conditions</li>
+<li>Confirm Order</li>
+<li>إنشاء Vendor Bill</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">أولاً: الفرق بين RFQ و Purchase Order</h2>
+<div class="table-wrap"><table>
+<tr><th>RFQ</th><th>Purchase Order</th></tr>
+<tr><td>طلب عرض سعر</td><td>أمر شراء رسمي</td></tr>
+<tr><td>مرحلة تفاوض</td><td>مرحلة تنفيذ</td></tr>
+<tr><td>بدون التزام رسمي</td><td>التزام بالتوريد</td></tr>
+<tr><td>يمكن تعديله بحرية</td><td>يبدأ تأثير مخزني ومحاسبي</td></tr>
+</table></div>
+<h3 class="sec-h3">القاعدة الأساسية</h3>
+<p class="sec-p">الدورة دائمًا تبدأ بـ:</p>
+<h2 class="sec-h2">Step-by-Step: إنشاء أول RFQ</h2>
+<ul class="sec-list">
+<li>الدخول إلى</li>
+</ul>
+<p class="sec-strong"><strong>Purchase Module</strong></p>
+<ul class="sec-list">
+<li>اختيار</li>
+</ul>
+<p class="sec-strong"><strong>Requests for Quotation</strong></p>
+<ul class="sec-list">
+<li>الضغط على</li>
+</ul>
+<p class="sec-strong"><strong>New</strong></p>
+<ul class="sec-list">
+<li>اختيار:</li>
+<li>Vendor</li>
+<li>Products</li>
+<li>Quantities</li>
+</ul>
+<h2 class="sec-h2">Order Deadline</h2>
+<h3 class="sec-h3">ما هو؟</h3>
+<p class="sec-p">هو:</p>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">أقصى موعد للرد: 19 فبراير – الساعة 5 مساءً</p>
+<h3 class="sec-h3">هل يؤثر تقنيًا؟</h3>
+<p class="sec-p">❌ لا</p>
+<p class="sec-p">إذا لم يرد المورد قبل الموعد:</p>
+<ul class="sec-list">
+<li>لن يتم إلغاء الطلب تلقائيًا</li>
+<li>الإلغاء يتم يدويًا فقط</li>
+</ul>
+<p class="sec-p">✔️ هو معلومة تنظيمية فقط</p>
+<h2 class="sec-h2">Expected Arrival</h2>
+<p class="sec-p">هو:</p>
+<p class="sec-p">يختلف عن Order Deadline.</p>
+<ul class="sec-list">
+<li>Deadline = موعد رد المورد</li>
+<li>Expected Arrival = موعد استلام البضاعة</li>
+</ul>
+<h2 class="sec-h2">الوصول لبيانات المورد من داخل RFQ</h2>
+<p class="sec-p">أي حقل يحتوي سهم ➜</p>
+<p class="sec-p">يمكن الضغط عليه للدخول مباشرة إلى شاشة المورد.</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>تعديل البريد الإلكتروني</li>
+<li>تعديل البيانات</li>
+<li>إضافة معلومات</li>
+</ul>
+<h2 class="sec-h2">لماذا لا نضع سعر أول مرة؟</h2>
+<p class="sec-p">إذا كنت تتعامل مع المورد لأول مرة:</p>
+<p class="sec-p">✔️ لا تضع السعر</p>
+<p class="sec-p">✔️ أرسل الطلب بدون سعر</p>
+<p class="sec-p">✔️ انتظر رد المورد</p>
+<p class="sec-p">أما إذا كان هناك:</p>
+<ul class="sec-list">
+<li>Vendor Pricelist محفوظة</li>
+</ul>
+<p class="sec-p">فسيجلب النظام السعر تلقائيًا</p>
+<h2 class="sec-h2">إرسال RFQ للمورد</h2>
+<p class="sec-p">بعد إدخال البيانات:</p>
+<p class="sec-p">اضغط:</p>
+<p class="sec-p">سيصل للمورد:</p>
+<ul class="sec-list">
+<li>رقم الطلب</li>
+<li>المنتجات</li>
+<li>الكميات</li>
+<li>Deadline</li>
+</ul>
+<h2 class="sec-h2">Log Notes – التواصل مع المورد</h2>
+<p class="sec-p">يمكن للمورد الرد عبر:</p>
+<ul class="sec-list">
+<li>البريد الإلكتروني</li>
+<li>Log Note داخل النظام</li>
+</ul>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">أقصى موعد تسليم 25 فبراير</p>
+<p class="sec-p">تظهر الرسائل في Timeline داخل الطلب.</p>
+<h2 class="sec-h2">Vendor Reference</h2>
+<p class="sec-p">ما هو؟</p>
+<p class="sec-p">هو:</p>
+<p class="sec-p">لأن:</p>
+<ul class="sec-list">
+<li>أنت أنشأت Purchase Order</li>
+<li>المورد أنشأ Sales Order</li>
+</ul>
+<p class="sec-p">يستخدم عند الاستلام لمطابقة:</p>
+<ul class="sec-list">
+<li>الشحنة</li>
+<li>المستندات</li>
+<li>أمر البيع الخاص بالمورد</li>
+</ul>
+<h2 class="sec-h2">Ask Confirmation & Receipt Reminder</h2>
+<h3 class="sec-h3">Ask Confirmation</h3>
+<p class="sec-p">عند تفعيلها:</p>
+<p class="sec-p">يرسل النظام بريد تلقائي للمورد قبل موعد الاستلام.</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>موعد الاستلام 25 فبراير</li>
+<li>Reminder قبل 5 أيام</li>
+<li>النظام يرسل بريد يوم 20 فبراير</li>
+</ul>
+<p class="sec-p">محتواه:</p>
+<h2 class="sec-h2">Delivery To</h2>
+<p class="sec-p">إذا لديك أكثر من مخزن:</p>
+<p class="sec-p">يمكن تحديد:</p>
+<ul class="sec-list">
+<li>Warehouse A</li>
+<li>Warehouse B</li>
+</ul>
+<h2 class="sec-h2">استخدام Catalog</h2>
+<p class="sec-p">بدلاً من إدخال المنتجات يدويًا:</p>
+<p class="sec-p">يمكن الضغط على:</p>
+<p class="sec-p">ويظهر:</p>
+<ul class="sec-list">
+<li>المنتجات السابقة من نفس المورد</li>
+<li>إمكانية زيادة الكمية بنقرة واحدة</li>
+<li>إضافة أكثر من منتج بسرعة</li>
+</ul>
+<h2 class="sec-h2">Sections & Notes (مهم جدًا)</h2>
+<h3 class="sec-h3">Section</h3>
+<p class="sec-p">تُستخدم لتقسيم الطلب إلى أجزاء.</p>
+<p class="sec-p">مثال:</p>
+<h4 class="sec-h4">Section 1: الأجهزة المنزلية</h4>
+<ul class="sec-list">
+<li>Air Conditioner</li>
+<li>Microwave</li>
+</ul>
+<h4 class="sec-h4">Section 2: أجهزة لابتوب</h4>
+<ul class="sec-list">
+<li>Laptop Apple</li>
+</ul>
+<h3 class="sec-h3">الفائدة</h3>
+<p class="sec-p">عند الطباعة:</p>
+<ul class="sec-list">
+<li>يظهر Subtotal لكل Section</li>
+<li>تنظيم أفضل</li>
+<li>وضوح أكبر</li>
+</ul>
+<p class="sec-p">⚠️ تأتي كثيرًا في الامتحان</p>
+<h3 class="sec-h3">Line Notes</h3>
+<p class="sec-p">يمكن إضافة:</p>
+<ul class="sec-list">
+<li>ملاحظات على منتج معين</li>
+<li>شروط خاصة</li>
+<li>وصف إضافي</li>
+</ul>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">تغليف منفصل لكل منتج</p>
+<h2 class="sec-h2">Duplicate & Line Controls</h2>
+<p class="sec-p">من الثلاث نقاط:</p>
+<p class="sec-p">يمكن:</p>
+<ul class="sec-list">
+<li>إضافة Section</li>
+<li>إضافة Note</li>
+<li>Duplicate Line</li>
+<li>Delete Line</li>
+<li>Move Up / Down</li>
+</ul>
+<h2 class="sec-h2">Terms & Conditions</h2>
+<p class="sec-p">يمكن إضافة شروط عامة مثل:</p>
+<ul class="sec-list">
+<li>التسليم بأصل الفاتورة</li>
+<li>ضمان سنة</li>
+<li>تغليف خاص</li>
+</ul>
+<p class="sec-p">تظهر في أسفل أمر الشراء عند الطباعة.</p>
+<h2 class="sec-h2">Confirm Order</h2>
+<p class="sec-p">عند الضغط على:</p>
+<p class="sec-p">يحدث:</p>
+<ul class="sec-list">
+<li>يتحول RFQ إلى Purchase Order</li>
+<li>يتم إنشاء حركة مخزنية (Receipt)</li>
+<li>يبدأ التأثير الفعلي في النظام</li>
+</ul>
+<h2 class="sec-h2">بعد التأكيد – الخطوات التالية</h2>
+<h3 class="sec-h3">1️⃣ استلام البضاعة</h3>
+<ul class="sec-list">
+<li>الدخول إلى Receipt</li>
+<li>Validate الاستلام</li>
+</ul>
+<h3 class="sec-h3">2️⃣ إنشاء Vendor Bill</h3>
+<p class="sec-p">يمكن:</p>
+<ul class="sec-list">
+<li>Upload Bill</li>
+<li>أو Create Bill يدويًا</li>
+</ul>
+<p class="sec-p">ثم:</p>
+<ul class="sec-list">
+<li>تسجيل الفاتورة</li>
+<li>بدء دورة الدفع</li>
+</ul>
+<h2 class="sec-h2">Status Changes (States)</h2>
+<div class="table-wrap"><table>
+<tr><th>الحالة</th><th>المعنى</th></tr>
+<tr><td>RFQ</td><td>عرض سعر</td></tr>
+<tr><td>RFQ Sent</td><td>تم الإرسال</td></tr>
+<tr><td>Purchase Order</td><td>تم التأكيد</td></tr>
+<tr><td>Locked</td><td>مقفل</td></tr>
+<tr><td>Cancelled</td><td>ملغي</td></tr>
+</table></div>
+<h2 class="sec-h2">دورة كاملة مختصرة</h2>
+<ul class="sec-list">
+<li>Purchase Request</li>
+<li>Approval</li>
+<li>Create RFQ</li>
+<li>Send to Vendor</li>
+<li>Receive Price</li>
+<li>Confirm Order</li>
+<li>Receipt</li>
+<li>Vendor Bill</li>
+<li>Payment</li>
+</ul>
+<h2 class="sec-h2">Important Notes</h2>
+<ul class="sec-list">
+<li>Order Deadline لا يُلغي الطلب تلقائيًا</li>
+<li>Vendor Reference مهم عند الاستلام</li>
+<li>Ask Confirmation ميزة قوية للتذكير</li>
+<li>Sections تُستخدم للتنظيم والطباعة</li>
+<li>Catalog يسرّع إدخال المنتجات</li>
+<li>Confirm Order هو نقطة التحول الرسمية</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">RFQ هو مرحلة:</p>
+<p class="sec-p">Purchase Order هو مرحلة:</p>
+<p class="sec-p">النظام يسمح لك بـ:</p>
+<ul class="sec-list">
+<li>إرسال عروض أسعار</li>
+<li>تتبع الردود</li>
+<li>تنظيم المنتجات</li>
+<li>تقسيم الطلبات</li>
+<li>تحويلها لحركة مخزنية</li>
+<li>إنشاء فواتير الموردين</li>
+</ul>
+<p class="sec-p">وهذا يكمل دورة المشتريات من البداية للنهاية.</p>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>RFQ لا يساوي Purchase Order</li>
+<li>Confirm Order يبدأ التأثير الحقيقي</li>
+<li>Deadline معلومة تنظيمية فقط</li>
+<li>Vendor Reference مهم في المطابقة</li>
+<li>Ask Confirmation يمنع التأخير</li>
+<li>Sections تحسن الطباعة والتنظيم</li>
+<li>الدورة لا تكتمل بدون Receipt + Bill</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>لا تضع سعرًا عند أول تعامل</li>
+<li>استخدم Sections دائمًا في الطلبات الكبيرة</li>
+<li>فعل Receipt Reminder</li>
+<li>تحقق من Vendor Reference قبل الاستلام</li>
+<li>راجع الكميات قبل Confirm</li>
+<li>احتفظ بكل التواصل في Log Notes</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<p class="sec-p">❌ تأكيد الطلب قبل مراجعة السعر</p>
+<p class="sec-p">❌ تجاهل Vendor Reference</p>
+<p class="sec-p">❌ نسيان Receipt Reminder</p>
+<p class="sec-p">❌ عدم استخدام Sections</p>
+<p class="sec-p">❌ إنشاء PO مباشرة بدون RFQ</p>
+<p class="sec-p">❌ إدخال أسعار عشوائية بدون موافقة المورد</p>
+      </div>
+    </div>
+    <div class="section" id="sec5" style="display:none">
+      <div class="sec-header" style="border-left-color:#ec4899">
+        <div class="sec-emoji">📊</div>
+        <div>
+          <h1 class="sec-title">On Hand & Forecasted</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">On Hand & Forecasted – فهم الكمية الفعلية والكمية المتوقعة في المخازن</h2>
+<h2 class="sec-h2">📘 دليل دراسي شامل</h2>
+<h2 class="sec-h2">On Hand & Forecasted – فهم الكمية الفعلية والكمية المتوقعة في المخازن</h2>
+<h3 class="sec-h3">Session Overview</h3>
+<p class="sec-p">من أهم المصطلحات في موديول المخازن:</p>
+<p class="sec-strong"><strong>On Hand</strong></p>
+<p class="sec-strong"><strong>Forecasted</strong></p>
+<p class="sec-p">فهم الفرق بينهما هو الأساس لفهم:</p>
+<ul class="sec-list">
+<li>إدارة المخزون</li>
+<li>تأثير أوامر البيع والشراء</li>
+<li>حركة المخازن</li>
+<li>إعادة الطلب (Reordering Rules)</li>
+<li>التخطيط المستقبلي</li>
+</ul>
+<p class="sec-p">⚠️ أي خطأ في فهم المصطلحين دول = مشاكل كبيرة في إدارة المخزون لاحقًا.</p>
+<h3 class="sec-h3">Main Topics Covered</h3>
+<ul class="sec-list">
+<li>تعريف On Hand</li>
+<li>تعريف Forecasted</li>
+<li>المعادلة الحسابية للـ Forecast</li>
+<li>تأثير RFQ</li>
+<li>تأثير Confirm Purchase Order</li>
+<li>تأثير Confirm Sales Order</li>
+<li>تأثير Validate (الاستلام / التسليم)</li>
+<li>Create on the Fly</li>
+<li>المنتجات التي يظهر عليها On Hand & Forecast</li>
+<li>أخطاء شائعة في تعريف المنتجات</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">أولاً: ما هو On Hand؟</h2>
+<p class="sec-strong"><strong>On Hand = الكمية الفعلية الموجودة في المخزن الآن</strong></p>
+<p class="sec-p">هي الكمية التي ستجدها إذا:</p>
+<ul class="sec-list">
+<li>دخلت المخزن</li>
+<li>قمت بجرد فعلي</li>
+<li>عدّيت البضاعة بيدك</li>
+</ul>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">دخلت المخزن وعددت التكييفات</p>
+<p class="sec-p">وجدت 10 قطع</p>
+<p class="sec-p">إذن:</p>
+<p class="sec-p">On Hand = 10</p>
+<h2 class="sec-h2">ثانياً: ما هو Forecasted؟</h2>
+<p class="sec-strong"><strong>Forecasted = الكمية المتوقعة بعد تنفيذ كل العمليات المؤكدة</strong></p>
+<p class="sec-p">أي أنه يأخذ في الاعتبار:</p>
+<ul class="sec-list">
+<li>أوامر البيع المؤكدة (لم تُسلّم بعد)</li>
+<li>أوامر الشراء المؤكدة (لم تُستلم بعد)</li>
+</ul>
+<h2 class="sec-h2">المعادلة الأساسية</h2>
+<p class="sec-p">Forecasted=OnHand+Incoming−OutgoingForecasted = On Hand + Incoming - Outgoing</p>
+<p class="sec-p">Forecasted=OnHand+Incoming−Outgoing</p>
+<p class="sec-p">حيث:</p>
+<ul class="sec-list">
+<li>Incoming = مشتريات مؤكدة لم تُستلم</li>
+<li>Outgoing = مبيعات مؤكدة لم تُسلّم</li>
+</ul>
+<h2 class="sec-h2">سيناريو 1</h2>
+<p class="sec-p">On Hand = 10</p>
+<p class="sec-p">Forecasted = 5</p>
+<p class="sec-p">ما معنى ذلك؟</p>
+<p class="sec-p">يعني:</p>
+<ul class="sec-list">
+<li>يوجد أمر بيع مؤكد بـ 5 قطع</li>
+<li>لم يتم التسليم بعد</li>
+<li>بعد التسليم سيبقى 5 فقط</li>
+</ul>
+<h2 class="sec-h2">سيناريو 2</h2>
+<p class="sec-p">On Hand = 5</p>
+<p class="sec-p">Forecasted = 20</p>
+<p class="sec-p">يعني:</p>
+<ul class="sec-list">
+<li>يوجد أمر شراء مؤكد بـ 15 قطعة</li>
+<li>لم يتم الاستلام بعد</li>
+<li>عند الاستلام سيصبح On Hand = 20</li>
+</ul>
+<h2 class="sec-h2">متى لا يتأثر Forecast؟</h2>
+<h3 class="sec-h3">عند إنشاء RFQ فقط</h3>
+<p class="sec-p">إذا أنشأت:</p>
+<p class="sec-p">ولم تضغط Confirm</p>
+<p class="sec-p">❌ لن يتأثر Forecast</p>
+<p class="sec-p">لأن RFQ مجرد مسودة</p>
+<p class="sec-p">وليس التزامًا رسميًا.</p>
+<h2 class="sec-h2">متى يتأثر Forecast في الشراء؟</h2>
+<p class="sec-p">عند الضغط على:</p>
+<p class="sec-p">يتحول RFQ إلى Purchase Order رسمي</p>
+<p class="sec-p">✔️ هنا يزيد Forecast فورًا</p>
+<p class="sec-p">حتى قبل الاستلام الفعلي</p>
+<h2 class="sec-h2">متى تزيد On Hand؟</h2>
+<p class="sec-p">عند تنفيذ:</p>
+<p class="sec-p">هنا:</p>
+<ul class="sec-list">
+<li>تزيد الكمية الفعلية</li>
+<li>وتساوي الكمية المتوقعة</li>
+</ul>
+<h2 class="sec-h2">مثال عملي كامل (شراء)</h2>
+<ul class="sec-list">
+<li>On Hand = 10</li>
+<li>إنشاء RFQ = لا تأثير</li>
+<li>Confirm PO = Forecast يصبح 11</li>
+<li>Validate Receipt = On Hand يصبح 11</li>
+</ul>
+<h2 class="sec-h2">مثال عملي (بيع)</h2>
+<ul class="sec-list">
+<li>On Hand = 11</li>
+<li>إنشاء Quotation = لا تأثير</li>
+<li>Confirm Sale Order = Forecast يصبح 6</li>
+<li>Validate Delivery = On Hand يصبح 6</li>
+</ul>
+<h2 class="sec-h2">مثال مركب (شراء + بيع)</h2>
+<p class="sec-p">On Hand = 6</p>
+<ul class="sec-list">
+<li>بيع 2 (مؤكد)</li>
+<li>شراء 4 (مؤكد)</li>
+</ul>
+<p class="sec-p">المعادلة:</p>
+<p class="sec-p">6 + 4 - 2 = 8</p>
+<p class="sec-p">Forecasted = 8</p>
+<p class="sec-p">On Hand = 6</p>
+<h2 class="sec-h2">Smart Buttons</h2>
+<p class="sec-p">داخل المنتج يوجد:</p>
+<ul class="sec-list">
+<li>On Hand (زر ذكي)</li>
+<li>Forecasted (زر ذكي)</li>
+</ul>
+<p class="sec-p">عند الدخول إلى Forecast:</p>
+<p class="sec-p">يظهر لك:</p>
+<ul class="sec-list">
+<li>Incoming</li>
+<li>Outgoing</li>
+<li>المعادلة</li>
+<li>تواريخ الحركات</li>
+</ul>
+<h2 class="sec-h2">Create on the Fly</h2>
+<p class="sec-p">عند إنشاء Sales Order:</p>
+<p class="sec-p">يمكنك كتابة اسم عميل جديد مباشرة</p>
+<p class="sec-p">والضغط Create</p>
+<p class="sec-p">بدون الذهاب لشاشة العملاء</p>
+<p class="sec-p">يسمى:</p>
+<p class="sec-p">مفيد في السرعة والعمليات اليومية.</p>
+<h2 class="sec-h2">على أي منتجات تظهر On Hand & Forecast؟</h2>
+<p class="sec-p">✔️ فقط المنتجات التي عليها:</p>
+<p class="sec-p">وهي المنتجات المخزنية الفعلية.</p>
+<h2 class="sec-h2">ماذا عن المنتجات الاستهلاكية؟</h2>
+<p class="sec-p">إذا المنتج:</p>
+<ul class="sec-list">
+<li>Goods بدون Track Inventory</li>
+</ul>
+<p class="sec-p">❌ لن يظهر On Hand</p>
+<p class="sec-p">❌ لن يظهر Forecast</p>
+<p class="sec-p">لأنه لا يتم تتبعه مخزنيًا.</p>
+<h2 class="sec-h2">خطأ خطير جدًا</h2>
+<p class="sec-p">⚠️ لا تفعل Track Inventory لمنتج استهلاكي في الامتحان</p>
+<p class="sec-p">إذا طُلب منك:</p>
+<p class="sec-p">منتج استهلاكي</p>
+<p class="sec-p">اختر:</p>
+<p class="sec-p">Goods</p>
+<p class="sec-p">بدون Track Inventory</p>
+<h2 class="sec-h2">Summary</h2>
+<div class="table-wrap"><table>
+<tr><th>المصطلح</th><th>المعنى</th></tr>
+<tr><td>On Hand</td><td>الكمية الفعلية الآن</td></tr>
+<tr><td>Forecasted</td><td>الكمية المتوقعة بعد تنفيذ العمليات المؤكدة</td></tr>
+</table></div>
+<p class="sec-p">Forecast يتأثر فقط بـ:</p>
+<ul class="sec-list">
+<li>Confirm Purchase Order</li>
+<li>Confirm Sales Order</li>
+</ul>
+<p class="sec-p">On Hand يتأثر فقط بـ:</p>
+<ul class="sec-list">
+<li>Validate Receipt</li>
+<li>Validate Delivery</li>
+</ul>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>RFQ لا يؤثر على Forecast.</li>
+<li>Confirm Purchase يزيد Forecast.</li>
+<li>Validate يزيد On Hand.</li>
+<li>Confirm Sale ينقص Forecast.</li>
+<li>Validate Delivery ينقص On Hand.</li>
+<li>Forecast = On Hand + Incoming - Outgoing.</li>
+<li>يظهر فقط على المنتجات المخزنية.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>راقب Forecast قبل قبول طلب بيع كبير.</li>
+<li>لا تؤكد أمر شراء بدون مراجعة المخزون.</li>
+<li>افصل دائمًا بين Quotation و Confirm.</li>
+<li>تأكد أن المنتج مضبوط Track Inventory بشكل صحيح.</li>
+<li>استخدم Forecast للتخطيط وليس On Hand فقط.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<p class="sec-p">❌ الاعتقاد أن RFQ يؤثر على المخزون</p>
+<p class="sec-p">❌ الخلط بين On Hand و Forecast</p>
+<p class="sec-p">❌ تفعيل Track Inventory على منتج استهلاكي</p>
+<p class="sec-p">❌ الاعتماد على On Hand فقط عند اتخاذ قرار بيع</p>
+<p class="sec-p">❌ نسيان Validate بعد Confirm</p>
+      </div>
+    </div>
+    <div class="section" id="sec6" style="display:none">
+      <div class="sec-header" style="border-left-color:#f97316">
+        <div class="sec-emoji">🔒</div>
+        <div>
+          <h1 class="sec-title">Lock Confirmed Order</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Lock Confirmed Order – غلق أوامر الشراء المؤكدة</h2>
+<h2 class="sec-h2">📘 دليل دراسي شامل</h2>
+<h2 class="sec-h2">Lock Confirmed Order – غلق أوامر الشراء المؤكدة</h2>
+<h3 class="sec-h3">Session Overview</h3>
+<p class="sec-p">من أهم نقاط الـ</p>
+<p class="sec-strong"><strong>Implementation Checklist</strong></p>
+<p class="sec-p">في المشتريات:</p>
+<p class="sec-strong"><strong>Lock Confirmed Order</strong></p>
+<p class="sec-p">الميزة دي هدفها:</p>
+<ul class="sec-list">
+<li>حماية البيانات</li>
+<li>منع التعديلات غير المقصودة</li>
+<li>الحفاظ على دقة الحركات المخزنية</li>
+<li>منع التلاعب بعد الاعتماد</li>
+</ul>
+<p class="sec-p">⚠️ زي ما العملة (Currency) مهمة جدًا في بداية المشروع،</p>
+<p class="sec-p">برضو</p>
+<p class="sec-strong"><strong>قفل أوامر الشراء بعد تأكيدها</strong></p>
+<p class="sec-p">خطوة رقابية أساسية.</p>
+<h3 class="sec-h3">Main Topics Covered</h3>
+<ul class="sec-list">
+<li>معنى Lock Confirmed Order</li>
+<li>طريقة التفعيل</li>
+<li>الفرق بين User و Admin</li>
+<li>Unlock & Edit</li>
+<li>تأثير التعديل على الحركات المخزنية</li>
+<li>إضافة منتجات بعد الاستلام</li>
+<li>Order Lines</li>
+<li>أهمية الميزة في الـ Implementation</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">أولاً: ما هي Lock Confirmed Order؟</h2>
+<p class="sec-p">هي خاصية تجعل:</p>
+<p class="sec-p">ولا يمكن تعديله إلا بواسطة مدير المشتريات.</p>
+<h2 class="sec-h2">الهدف الأساسي منها</h2>
+<ul class="sec-list">
+<li>منع تعديل الأسعار بعد الاتفاق</li>
+<li>منع تغيير الكميات بعد الاعتماد</li>
+<li>حماية البيانات المالية</li>
+<li>حماية المخزون</li>
+<li>منع الأخطاء البشرية</li>
+</ul>
+<h2 class="sec-h2">Step-by-Step: تفعيل الخاصية</h2>
+<ul class="sec-list">
+<li>الدخول إلى</li>
+</ul>
+<p class="sec-strong"><strong>Purchase Module</strong></p>
+<ul class="sec-list">
+<li>Configuration</li>
+<li>Settings</li>
+<li>تفعيل خيار:</li>
+</ul>
+<ul class="sec-list">
+<li>Save</li>
+</ul>
+<h2 class="sec-h2">ماذا يحدث بعد التفعيل؟</h2>
+<p class="sec-p">عند:</p>
+<p class="sec-p">يتحول الأمر إلى:</p>
+<ul class="sec-list">
+<li>Purchase Order</li>
+<li>Locked</li>
+</ul>
+<p class="sec-p">وتختفي إمكانية التعديل.</p>
+<h2 class="sec-h2">قبل التفعيل</h2>
+<p class="sec-p">يمكنك بعد Confirm:</p>
+<ul class="sec-list">
+<li>تعديل السعر</li>
+<li>تعديل الكمية</li>
+<li>إضافة منتجات</li>
+<li>حذف منتجات</li>
+</ul>
+<p class="sec-p">❌ وهذا خطر جدًا في بيئة عمل حقيقية.</p>
+<h2 class="sec-h2">بعد التفعيل</h2>
+<p class="sec-p">عند Confirm:</p>
+<ul class="sec-list">
+<li>يتم القفل تلقائيًا</li>
+<li>لا يمكن التعديل مباشرة</li>
+</ul>
+<h2 class="sec-h2">Unlock – فك القفل</h2>
+<p class="sec-p">يوجد زر:</p>
+<p class="sec-p">لكن:</p>
+<p class="sec-p">🔹 لا يظهر لمستخدم المشتريات العادي</p>
+<p class="sec-p">🔹 يظهر فقط لمدير المشتريات (Admin)</p>
+<h2 class="sec-h2">الفرق بين الصلاحيات</h2>
+<div class="table-wrap"><table>
+<tr><th>Purchase User</th><th>Purchase Manager</th></tr>
+<tr><td>لا يرى Unlock</td><td>يرى Unlock</td></tr>
+<tr><td>لا يمكنه تعديل بعد Confirm</td><td>يمكنه فك القفل والتعديل</td></tr>
+<tr><td>صلاحيات محدودة</td><td>صلاحيات كاملة</td></tr>
+</table></div>
+<h2 class="sec-h2">سيناريو عملي</h2>
+<h3 class="sec-h3">الحالة الأولى</h3>
+<ul class="sec-list">
+<li>إنشاء PO يحتوي على:</li>
+<li>Office Chair</li>
+<li>Confirm</li>
+<li>يتم قفله</li>
+</ul>
+<p class="sec-p">المستخدم العادي:</p>
+<p class="sec-p">❌ لا يستطيع التعديل</p>
+<p class="sec-p">المدير:</p>
+<p class="sec-p">✔️ يستطيع Unlock</p>
+<h2 class="sec-h2">ماذا يحدث عند التعديل بعد Unlock؟</h2>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>تمت إضافة منتج جديد (MacBook)</li>
+<li>أو تعديل السعر</li>
+</ul>
+<p class="sec-p">عند Save:</p>
+<h2 class="sec-h2">تأثير التعديل على الحركات المخزنية</h2>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">PO يحتوي على:</p>
+<ul class="sec-list">
+<li>Office Chair فقط</li>
+</ul>
+<p class="sec-p">بعد Unlock:</p>
+<ul class="sec-list">
+<li>تمت إضافة MacBook</li>
+</ul>
+<p class="sec-p">النظام يقوم بإنشاء:</p>
+<ul class="sec-list">
+<li>حركة استلام جديدة للمنتج الجديد</li>
+</ul>
+<p class="sec-p">حتى تتطابق:</p>
+<ul class="sec-list">
+<li>أمر الشراء</li>
+<li>مع المخزون</li>
+</ul>
+<h2 class="sec-h2">ماذا لو تم الاستلام بالفعل؟</h2>
+<p class="sec-p">سيناريو مهم جدًا 👇</p>
+<ul class="sec-list">
+<li>Confirm PO</li>
+<li>Validate Receipt</li>
+<li>تم الاستلام</li>
+<li>المورد أرسل منتج إضافي غير موجود في PO</li>
+</ul>
+<p class="sec-p">الحل:</p>
+<ul class="sec-list">
+<li>Manager → Unlock</li>
+<li>إضافة المنتج الجديد كـ Order Line</li>
+<li>Save</li>
+<li>النظام ينشئ Receipt جديدة</li>
+<li>Validate</li>
+</ul>
+<h2 class="sec-h2">Order Line – ما هو؟</h2>
+<p class="sec-p">كل سطر داخل أمر الشراء يحتوي على:</p>
+<ul class="sec-list">
+<li>اسم المنتج</li>
+<li>الكمية</li>
+<li>السعر</li>
+<li>الضريبة</li>
+</ul>
+<p class="sec-p">يسمى:</p>
+<p class="sec-p">عند إضافة منتج جديد = إضافة Order Line جديدة.</p>
+<h2 class="sec-h2">هل Lock بلا فائدة لأننا نستطيع Unlock؟</h2>
+<p class="sec-p">❌ لا</p>
+<p class="sec-p">لأن:</p>
+<ul class="sec-list">
+<li>User العادي لا يستطيع Unlock</li>
+<li>فقط Manager</li>
+<li>يوجد Log Note يسجل من عدل ومتى</li>
+</ul>
+<p class="sec-p">يعني:</p>
+<h2 class="sec-h2">Log Note</h2>
+<p class="sec-p">عند:</p>
+<ul class="sec-list">
+<li>تعديل سعر</li>
+<li>إضافة منتج</li>
+<li>تغيير كمية</li>
+</ul>
+<p class="sec-p">يسجل النظام:</p>
+<ul class="sec-list">
+<li>من قام بالتعديل</li>
+<li>ماذا عدّل</li>
+<li>وقت التعديل</li>
+</ul>
+<p class="sec-p">ميزة مهمة للرقابة الداخلية.</p>
+<h2 class="sec-h2">لماذا تعتبر من Checklist الأساسية؟</h2>
+<p class="sec-p">لأنها:</p>
+<ul class="sec-list">
+<li>تمنع التلاعب بعد الاعتماد</li>
+<li>تحمي الحسابات</li>
+<li>تحمي المخزون</li>
+<li>تحمي الإدارة</li>
+<li>تمنع أخطاء بشرية كبيرة</li>
+</ul>
+<p class="sec-p">⚠️ عدم تفعيلها في شركة كبيرة = مخاطرة.</p>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">عند تفعيل:</p>
+<p class="sec-p">الدورة تصبح:</p>
+<ul class="sec-list">
+<li>إنشاء PO</li>
+<li>Confirm</li>
+<li>Auto Lock</li>
+<li>لا تعديل إلا عبر Manager</li>
+<li>أي تعديل → يحدث حركة مخزنية جديدة</li>
+</ul>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>Lock Confirmed Order ميزة رقابية أساسية.</li>
+<li>يتم تفعيلها من إعدادات المشتريات.</li>
+<li>User لا يستطيع Unlock.</li>
+<li>Manager فقط يملك صلاحية التعديل.</li>
+<li>التعديل بعد Unlock يؤثر على المخزون.</li>
+<li>كل تعديل يتم تسجيله في Log Note.</li>
+<li>مهمة جدًا في الـ Implementation.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>فعّل Lock Confirmed Order في كل المشاريع.</li>
+<li>لا تعطِ صلاحية Manager إلا لمن يستحق.</li>
+<li>راقب Log Notes بانتظام.</li>
+<li>لا تعدل بعد الاستلام إلا للضرورة.</li>
+<li>وثّق سبب كل Unlock.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<p class="sec-p">❌ عدم تفعيل الخاصية في بداية المشروع</p>
+<p class="sec-p">❌ إعطاء صلاحية Manager للجميع</p>
+<p class="sec-p">❌ تعديل أمر شراء بعد الاستلام بدون مراجعة</p>
+<p class="sec-p">❌ تجاهل تأثير التعديل على الحركات المخزنية</p>
+<p class="sec-p">❌ عدم مراجعة Log Notes</p>
+      </div>
+    </div>
+    <div class="section" id="sec7" style="display:none">
+      <div class="sec-header" style="border-left-color:#10b981">
+        <div class="sec-emoji">📝</div>
+        <div>
+          <h1 class="sec-title">Purchase Order Approval</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Purchase Order Approval – الموافقات على أمر الشراء</h2>
+<h2 class="sec-h2">📘 دليل دراسي شامل</h2>
+<h2 class="sec-h2">Purchase Order Approval – الموافقات على أمر الشراء</h2>
+<h3 class="sec-h3">Session Overview</h3>
+<p class="sec-p">عندنا مستويين من الموافقات في دورة المشتريات:</p>
+<p class="sec-p">1️⃣</p>
+<p class="sec-strong"><strong>موافقة على طلب الشراء الداخلي (Purchase Request)</strong></p>
+<p class="sec-p">2️⃣</p>
+<p class="sec-strong"><strong>موافقة على أمر الشراء نفسه (Purchase Order Approval)</strong></p>
+<p class="sec-p">كثير من الشركات تقع في خطأ:</p>
+<p class="sec-p">لكن في بيئة احترافية لازم يكون فيه:</p>
+<h3 class="sec-h3">Main Topics Covered</h3>
+<ul class="sec-list">
+<li>الفرق بين Internal PR و PO Approval</li>
+<li>تفعيل Purchase Order Approval</li>
+<li>الحد المالي (Minimum Amount)</li>
+<li>حالة To Approve</li>
+<li>فرق الصلاحيات (User vs Manager)</li>
+<li>الفلاتر الذكية (Filters & Favorites)</li>
+<li>ماذا يحدث إذا المدير هو من أنشأ الطلب</li>
+<li>إجبار كل الأوامر على الموافقة</li>
+</ul>
+<h2 class="sec-h2">أولاً: الفرق بين Internal PR و PO Approval</h2>
+<div class="table-wrap"><table>
+<tr><th>Internal Purchase Request</th><th>Purchase Order Approval</th></tr>
+<tr><td>طلب داخلي بين موظف ومديره</td><td>موافقة مالية على التزام رسمي</td></tr>
+<tr><td>يتم عبر Approvals Module</td><td>يتم من إعدادات المشتريات</td></tr>
+<tr><td>متعدد المراحل</td><td>مستوى واحد افتراضيًا</td></tr>
+<tr><td>قبل التواصل مع المورد</td><td>بعد استلام عرض السعر</td></tr>
+</table></div>
+<h2 class="sec-h2">ثانياً: تفعيل Purchase Order Approval</h2>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>الدخول إلى</li>
+</ul>
+<p class="sec-strong"><strong>Purchase Module</strong></p>
+<ul class="sec-list">
+<li>Configuration</li>
+<li>Settings</li>
+<li>تفعيل خيار:</li>
+</ul>
+<ul class="sec-list">
+<li>تحديد المبلغ (Minimum Amount)</li>
+</ul>
+<p class="sec-p">ثم Save</p>
+<h2 class="sec-h2">معنى الحد المالي (Minimum Amount)</h2>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">5000 جنيه</p>
+<p class="sec-p">يعني:</p>
+<ul class="sec-list">
+<li>أي أمر أقل من 5000 → أخصائي المشتريات يؤكد مباشرة</li>
+<li>أي أمر أعلى من 5000 → يتحول إلى To Approve</li>
+</ul>
+<h2 class="sec-h2">مثال عملي</h2>
+<h3 class="sec-h3">حالة 1 – أقل من 5000</h3>
+<ul class="sec-list">
+<li>عبد الرحمن (Purchase User)</li>
+<li>أنشأ RFQ بقيمة 3000</li>
+<li>ضغط Confirm</li>
+</ul>
+<p class="sec-p">✔️ يتحول مباشرة إلى Purchase Order</p>
+<h3 class="sec-h3">حالة 2 – أكثر من 5000</h3>
+<ul class="sec-list">
+<li>أنشأ RFQ بقيمة 10000</li>
+<li>ضغط Confirm</li>
+</ul>
+<p class="sec-p">🔄 تتحول الحالة إلى:</p>
+<p class="sec-p">ولا يتم تحويله إلى PO إلا بعد موافقة المدير.</p>
+<h2 class="sec-h2">كيف يعرف النظام من هو المدير؟</h2>
+<p class="sec-p">عن طريق الصلاحيات:</p>
+<ul class="sec-list">
+<li>عبد الرحمن → Purchase User</li>
+<li>المدير → Purchase Manager</li>
+</ul>
+<p class="sec-p">عند ظهور To Approve:</p>
+<p class="sec-p">زر Approve Order يظهر فقط للـ Manager.</p>
+<h2 class="sec-h2">القيود المهمة</h2>
+<p class="sec-p">⚠️ النظام الافتراضي يسمح بمستوى موافقة واحد فقط</p>
+<p class="sec-p">يعني:</p>
+<ul class="sec-list">
+<li>User يؤكد</li>
+<li>Manager يوافق</li>
+<li>ينتهي الأمر</li>
+</ul>
+<p class="sec-p">لو احتجت مستويات متعددة:</p>
+<ul class="sec-list">
+<li>تحتاج Customization</li>
+</ul>
+<h2 class="sec-h2">ماذا لو المدير هو من أنشأ الطلب؟</h2>
+<p class="sec-p">إذا:</p>
+<ul class="sec-list">
+<li>Purchase Manager</li>
+<li>أنشأ RFQ</li>
+<li>ضغط Confirm</li>
+</ul>
+<p class="sec-p">✔️ يتم التنفيذ مباشرة</p>
+<p class="sec-p">لأن المدير يملك صلاحية التأكيد والموافقة معًا.</p>
+<h2 class="sec-h2">كيف أجبر كل الأوامر على موافقة المدير؟</h2>
+<p class="sec-p">ببساطة:</p>
+<p class="sec-p">اجعل الحد المالي = 0 أو 1</p>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">0 جنيه</p>
+<p class="sec-p">النتيجة:</p>
+<p class="sec-p">أي مبلغ مهما كان صغيرًا</p>
+<p class="sec-p">سيذهب إلى To Approve.</p>
+<h2 class="sec-h2">إدارة أوامر To Approve بسهولة</h2>
+<p class="sec-p">بدلاً من البحث اليدوي:</p>
+<h3 class="sec-h3">الطريقة 1: Group By</h3>
+<ul class="sec-list">
+<li>Group By</li>
+<li>Status</li>
+</ul>
+<p class="sec-p">سيظهر لك:</p>
+<ul class="sec-list">
+<li>RFQ</li>
+<li>Purchase Orders</li>
+<li>To Approve</li>
+</ul>
+<h3 class="sec-h3">الطريقة 2: Custom Filter</h3>
+<p class="sec-p">Filter:</p>
+<p class="sec-p">Status = To Approve</p>
+<h3 class="sec-h3">الطريقة 3: Favorites (الأفضل)</h3>
+<ul class="sec-list">
+<li>اعمل فلتر To Approve</li>
+<li>اضغط Favorites</li>
+<li>Save Current Search</li>
+<li>اختر:</li>
+<li>Use by default (اختياري)</li>
+</ul>
+<p class="sec-p">الآن:</p>
+<p class="sec-p">عند دخولك للموديول</p>
+<p class="sec-p">سيظهر لك أوامر الموافقة مباشرة.</p>
+<h2 class="sec-h2">دورة كاملة مختصرة</h2>
+<ul class="sec-list">
+<li>Internal PR → Approved</li>
+<li>RFQ Created</li>
+<li>Confirm</li>
+<li>أقل من الحد → يتحول مباشرة</li>
+<li>أعلى من الحد → To Approve</li>
+<li>Manager Approves</li>
+<li>يتحول إلى Purchase Order</li>
+</ul>
+<h2 class="sec-h2">العلاقة مع Lock Confirmed Order</h2>
+<p class="sec-p">يفضل دائمًا:</p>
+<p class="sec-p">✔️ تفعيل Purchase Approval</p>
+<p class="sec-p">✔️ + تفعيل Lock Confirmed Orders</p>
+<p class="sec-p">حتى يكون عندك:</p>
+<ul class="sec-list">
+<li>رقابة قبل الالتزام</li>
+<li>حماية بعد الالتزام</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">Purchase Order Approval هي أداة رقابية مالية تسمح لك بـ:</p>
+<ul class="sec-list">
+<li>تحديد حد مالي</li>
+<li>منع تأكيد أوامر كبيرة بدون موافقة</li>
+<li>تنظيم الصلاحيات</li>
+<li>تسهيل مراجعة الأوامر</li>
+</ul>
+<p class="sec-p">وتعمل من خلال:</p>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>Internal PR ≠ PO Approval</li>
+<li>الحد المالي هو الذي يحدد الحاجة للموافقة.</li>
+<li>To Approve تظهر عند تجاوز الحد.</li>
+<li>Manager فقط يستطيع Approve.</li>
+<li>مستوى موافقة واحد فقط في الإعداد الافتراضي.</li>
+<li>يمكن إجبار كل الأوامر على موافقة المدير بجعل الحد = 0.</li>
+<li>استخدام Favorites يوفر وقتًا كبيرًا.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>لا تترك الحد المالي مفتوحًا في الشركات الكبيرة.</li>
+<li>فعّل PO Approval دائمًا.</li>
+<li>استخدم Favorites لتتبع To Approve.</li>
+<li>لا تعطِ صلاحية Manager إلا لمن يستحق.</li>
+<li>اجمع بينها وبين Lock Confirmed Order.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<p class="sec-p">❌ الخلط بين PR Approval و PO Approval</p>
+<p class="sec-p">❌ عدم تحديد حد مالي</p>
+<p class="sec-p">❌ إعطاء الجميع صلاحية Manager</p>
+<p class="sec-p">❌ عدم استخدام الفلاتر</p>
+<p class="sec-p">❌ الاعتماد على الرقابة اليدوية</p>
+      </div>
+    </div>
+    <div class="section" id="sec8" style="display:none">
+      <div class="sec-header" style="border-left-color:#8b5cf6">
+        <div class="sec-emoji">⚠️</div>
+        <div>
+          <h1 class="sec-title">Warning Messages</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Warning Messages – الرسائل التحذيرية في المشتريات</h2>
+<h2 class="sec-h2">📘 دليل دراسي شامل</h2>
+<h2 class="sec-h2">Warning Messages – الرسائل التحذيرية في المشتريات</h2>
+<h3 class="sec-h3">Session Overview</h3>
+<p class="sec-p">في الشركات الكبيرة، مش كفاية تعتمد على ذاكرة الموظفين.</p>
+<p class="sec-p">ممكن:</p>
+<ul class="sec-list">
+<li>مورد كان في خلاف قانوني</li>
+<li>مورد دائم التأخير</li>
+<li>مورد جودة بضاعته سيئة</li>
+<li>منتج يحتاج اشتراطات خاصة</li>
+</ul>
+<p class="sec-p">الحل؟</p>
+<p class="sec-strong"><strong>Warning Messages (رسائل تحذيرية)</strong></p>
+<p class="sec-p">الفكرة:</p>
+<p class="sec-p">النظام ينبه المستخدم قبل ما يكمل العملية.</p>
+<h3 class="sec-h3">Main Topics Covered</h3>
+<ul class="sec-list">
+<li>أهمية التحذيرات في الشركات الكبيرة</li>
+<li>تفعيل خاصية Warning</li>
+<li>تحذير على المورد</li>
+<li>تحذير على المنتج</li>
+<li>شكل التحذير داخل RFQ</li>
+<li>الفرق بين Warning و Blocking (قديم vs جديد)</li>
+<li>مشكلة إلغاء الـ Block</li>
+<li>العلاقة بالبيع بالسالب</li>
+<li>متى نحتاج Customization</li>
+</ul>
+<h2 class="sec-h2">أولاً: لماذا التحذيرات مهمة استراتيجيًا؟</h2>
+<p class="sec-p">في الشركات الكبيرة:</p>
+<ul class="sec-list">
+<li>فيه موظفين جدد</li>
+<li>فيه دوران وظيفي</li>
+<li>فيه موردين عليهم مشاكل سابقة</li>
+<li>فيه سياسات داخلية صارمة</li>
+</ul>
+<p class="sec-p">⚠️ الموظف ممكن ينسى</p>
+<p class="sec-p">⚠️ الموظف الجديد مش عارف التاريخ السابق</p>
+<p class="sec-p">التحذير يمنع الخطأ البشري.</p>
+<h2 class="sec-h2">ثانياً: تفعيل خاصية Warning</h2>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>الدخول إلى</li>
+</ul>
+<p class="sec-strong"><strong>Purchase</strong></p>
+<ul class="sec-list">
+<li>Configuration</li>
+<li>Settings</li>
+<li>تفعيل:</li>
+</ul>
+<ul class="sec-list">
+<li>Save</li>
+</ul>
+<p class="sec-p">بعدها سيظهر خيار التحذير في:</p>
+<ul class="sec-list">
+<li>الموردين</li>
+<li>المنتجات</li>
+</ul>
+<h2 class="sec-h2">تحذير على مورد (Vendor Warning)</h2>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">مورد اسمه:</p>
+<p class="sec-p">البدر للتجارة</p>
+<p class="sec-p">دائم التأخير + جودة ضعيفة.</p>
+<h3 class="sec-h3">الطريقة:</h3>
+<ul class="sec-list">
+<li>الدخول إلى بطاقة المورد</li>
+<li>تبويب Notes</li>
+<li>ستجد خيار:</li>
+</ul>
+<p class="sec-p">اكتب مثلاً:</p>
+<p class="sec-p">Save</p>
+<h2 class="sec-h2">ماذا يحدث عند إنشاء RFQ؟</h2>
+<p class="sec-p">عند اختيار المورد:</p>
+<p class="sec-p">🔔 تظهر رسالة تحذيرية أعلى الشاشة.</p>
+<p class="sec-p">لكن:</p>
+<p class="sec-p">✔️ يمكن للمستخدم الاستمرار</p>
+<p class="sec-p">✔️ يمكنه إضافة منتجات</p>
+<p class="sec-p">✔️ يمكنه Confirm</p>
+<p class="sec-p">⚠️ التحذير لا يمنع العملية.</p>
+<h2 class="sec-h2">تحذير على منتج (Product Warning)</h2>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">منتج:</p>
+<p class="sec-p">Air Conditioner</p>
+<p class="sec-p">نريد تنبيه:</p>
+<h3 class="sec-h3">الطريقة:</h3>
+<ul class="sec-list">
+<li>الدخول إلى المنتج</li>
+<li>تبويب Purchase</li>
+<li>إضافة Purchase Warning</li>
+</ul>
+<h2 class="sec-h2">ماذا يحدث عند اختيار المنتج؟</h2>
+<ul class="sec-list">
+<li>تظهر رسالة تحذير</li>
+<li>يتم تمييز السطر باللون الأحمر</li>
+<li>المستخدم يرى التنبيه</li>
+</ul>
+<p class="sec-p">لكن لا يزال يستطيع Confirm.</p>
+<h2 class="sec-h2">الفرق بين الإصدارات القديمة والجديدة</h2>
+<h3 class="sec-h3">في الإصدارات القديمة كان عندك 3 اختيارات:</h3>
+<ul class="sec-list">
+<li>No Message</li>
+<li>Warning Message</li>
+<li>Blocking Message ❌</li>
+</ul>
+<h3 class="sec-h3">Blocking Message</h3>
+<p class="sec-p">لو اخترت Block:</p>
+<ul class="sec-list">
+<li>لا يمكنك إكمال العملية</li>
+<li>لا يمكنك Confirm</li>
+<li>يتم منع الشراء بالكامل</li>
+</ul>
+<p class="sec-p">ميزة رقابية قوية جدًا.</p>
+<h2 class="sec-h2">في الإصدارات الجديدة</h2>
+<p class="sec-p">❌ تم إزالة Blocking Message</p>
+<p class="sec-p">✔️ المتاح فقط Warning</p>
+<p class="sec-p">يعني:</p>
+<p class="sec-p">النظام ينبهك</p>
+<p class="sec-p">لكن لا يمنعك.</p>
+<h2 class="sec-h2">لماذا يعتبر البعض هذا تغييرًا سلبيًا؟</h2>
+<p class="sec-p">لأن:</p>
+<ul class="sec-list">
+<li>الموظف قد يتجاهل التحذير</li>
+<li>لا يوجد منع فعلي</li>
+<li>الرقابة أصبحت ضعيفة</li>
+<li>القرار النهائي أصبح بيد المستخدم</li>
+</ul>
+<p class="sec-p">في شركات كبيرة هذا خطر.</p>
+<h2 class="sec-h2">العلاقة بالبيع بالسالب</h2>
+<p class="sec-p">زي ما النظام:</p>
+<ul class="sec-list">
+<li>ينبهك إن المخزون غير كافٍ</li>
+<li>لكن يسمح لك بالبيع بالسالب</li>
+</ul>
+<p class="sec-p">كذلك:</p>
+<ul class="sec-list">
+<li>ينبهك أن المورد غير مرغوب</li>
+<li>لكنه يسمح لك بإتمام الشراء</li>
+</ul>
+<p class="sec-p">وهنا تأتي الحاجة أحيانًا إلى:</p>
+<h2 class="sec-h2">متى نحتاج Customization؟</h2>
+<p class="sec-p">إذا الشركة تريد:</p>
+<ul class="sec-list">
+<li>منع التعامل مع مورد معين نهائيًا</li>
+<li>منع شراء منتج معين</li>
+<li>منع البيع بالسالب</li>
+<li>تطبيق سياسات صارمة</li>
+</ul>
+<p class="sec-p">يتم عمل:</p>
+<ul class="sec-list">
+<li>Server Action</li>
+<li>أو Rule مخصصة</li>
+<li>أو تخصيص برمجي</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">Warning Messages هي:</p>
+<ul class="sec-list">
+<li>أداة تنبيه</li>
+<li>أداة توعوية</li>
+<li>أداة تنظيم داخلي</li>
+</ul>
+<p class="sec-p">لكنها في الإصدارات الحديثة:</p>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>يمكن عمل Warning على Vendor أو Product.</li>
+<li>تظهر الرسالة عند إنشاء RFQ.</li>
+<li>لا تمنع Confirm في الإصدار الجديد.</li>
+<li>Blocking Message كانت متاحة سابقًا.</li>
+<li>تم إلغاؤها في الإصدارات الحديثة.</li>
+<li>في بعض الحالات نحتاج Customization.</li>
+<li>تشبه منطق البيع بالسالب.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>استخدم Warning للموردين أصحاب المشاكل.</li>
+<li>استخدم Warning للمنتجات الحساسة.</li>
+<li>وثّق سبب التحذير بوضوح.</li>
+<li>لا تعتمد على التحذير فقط في الشركات الكبيرة.</li>
+<li>اطلب Customization إذا كانت السياسة تمنع التعامل.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<p class="sec-p">❌ كتابة التحذير في Notes فقط بدون تفعيل Warning</p>
+<p class="sec-p">❌ الاعتماد على التحذير كمنع فعلي</p>
+<p class="sec-p">❌ عدم تحديث التحذير عند انتهاء المشكلة</p>
+<p class="sec-p">❌ تجاهل التحذيرات أثناء التدريب</p>
+<p class="sec-p">❌ عدم إبلاغ الإدارة بوجود مورد عليه Warning</p>
+      </div>
+    </div>
+    <div class="section" id="sec9" style="display:none">
+      <div class="sec-header" style="border-left-color:#06b6d4">
+        <div class="sec-emoji">🧾</div>
+        <div>
+          <h1 class="sec-title">Control Policy – Vendor Bill Control</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Session Overview</h2>
+<p class="sec-p">في هذه السيشن تم شرح أحد أهم وأخطر أجزاء موديول المشتريات في أودو، وهو:</p>
+<p class="sec-strong"><strong>Control Policy (سياسة التحكم في فواتير الموردين)</strong></p>
+<p class="sec-p">السيشن تركز على:</p>
+<ul class="sec-list">
+<li>الفرق بين عرض السعر والفاتورة والدفع</li>
+<li>متى يسمح النظام بإنشاء فاتورة مورد</li>
+<li>الفرق بين</li>
+</ul>
+<p class="sec-strong"><strong>Ordered Quantity</strong></p>
+<ul class="sec-list">
+<li>و</li>
+</ul>
+<p class="sec-strong"><strong>Received Quantity</strong></p>
+<ul class="sec-list">
+<li>التغييرات بين الإصدارات القديمة والجديدة</li>
+<li>التعامل مع الفوترة الجزئية</li>
+<li>Billing Status</li>
+<li>Back Orders</li>
+<li>المنتجات الخدمية وتأثيرها</li>
+<li>مشاكل الحوكمة في الإصدار الجديد</li>
+<li>Workarounds أثناء الـ Implementation</li>
+</ul>
+<p class="sec-p">هذه السيشن تعتبر من أهم السيشنات في دورة المشتريات لأنها تؤثر مباشرة على:</p>
+<ul class="sec-list">
+<li>الحوكمة المالية</li>
+<li>إثبات الالتزامات</li>
+<li>الضرائب</li>
+<li>الرقابة الداخلية</li>
+<li>تقارير الحسابات</li>
+</ul>
+<h2 class="sec-h2">Main Topics Covered</h2>
+<ul class="sec-list">
+<li>مفهوم</li>
+</ul>
+<p class="sec-strong"><strong>Control Policy</strong></p>
+<ul class="sec-list">
+<li>الفرق بين:</li>
+<li>Quotation</li>
+<li>Stock Movement</li>
+<li>Vendor Bill</li>
+<li>Payment</li>
+<li>إعداد سياسة الفوترة داخل المنتج</li>
+<li>Ordered Quantity vs Received Quantity</li>
+<li>إنشاء الفاتورة (Upload Bill vs Create Bill)</li>
+<li>Billing Status</li>
+<li>Partial Receipt & Partial Billing</li>
+<li>Back Order</li>
+<li>مشاكل الإصدار الجديد مقارنة بالإصدارات السابقة</li>
+<li>التعامل مع المنتجات الخدمية</li>
+<li>Workarounds أثناء التنفيذ</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">1️⃣ المفهوم الأساسي: الفصل بين العمليات</h2>
+<p class="sec-p">في أي ERP احترافي يجب الفصل بين:</p>
+<div class="table-wrap"><table>
+<tr><th>المرحلة</th><th>التأثير</th></tr>
+</table></div>
+<p class="sec-strong"><strong>RFQ / PO</strong></p>
+<p class="sec-p">التزام تجاري</p>
+<p class="sec-strong"><strong>Stock Receipt</strong></p>
+<p class="sec-p">تأثير مخزني</p>
+<p class="sec-strong"><strong>Vendor Bill</strong></p>
+<p class="sec-p">إثبات مديونية</p>
+<p class="sec-strong"><strong>Payment</strong></p>
+<p class="sec-p">حركة نقدية</p>
+<p class="sec-p">⚠️ خطأ شائع في المقابلات:</p>
+<p class="sec-p">عدم التفريق بين</p>
+<p class="sec-strong"><strong>قيد الفاتورة</strong></p>
+<p class="sec-p">و</p>
+<p class="sec-strong"><strong>قيد الدفع</strong></p>
+<p class="sec-p">.</p>
+<ul class="sec-list">
+<li>الفاتورة = إثبات التزام</li>
+<li>الدفع = تسوية نقدية</li>
+</ul>
+<h2 class="sec-h2">2️⃣ ما هي Control Policy؟</h2>
+<p class="sec-p">هي السياسة التي تحدد:</p>
+<p class="sec-p">توجد داخل:</p>
+<p class="sec-strong"><strong>Product → Purchase Tab → Vendor Bills → Control Policy</strong></p>
+<h2 class="sec-h2">3️⃣ أنواع Control Policy</h2>
+<h3 class="sec-h3">الخيار الأول: On Received Quantities</h3>
+<h4 class="sec-h4">المعنى:</h4>
+<ul class="sec-list">
+<li>لا تثبت مديونية إلا بعد استلام البضاعة</li>
+<li>مناسب للشركات التي تريد حوكمة قوية</li>
+<li>يمنع إثبات ضريبة قبل الاستلام</li>
+</ul>
+<h3 class="sec-h3">الخيار الثاني: On Ordered Quantities</h3>
+<h4 class="sec-h4">المعنى:</h4>
+<ul class="sec-list">
+<li>يمكن إنشاء الفاتورة بمجرد تأكيد PO</li>
+<li>لا يشترط الاستلام</li>
+<li>مرونة أعلى</li>
+<li>حوكمة أقل</li>
+</ul>
+<h2 class="sec-h2">4️⃣ السيناريو العملي – Received Quantity</h2>
+<h3 class="sec-h3">مثال:</h3>
+<p class="sec-p">طلبت 5 قطع</p>
+<p class="sec-p">استلمت 5 قطع</p>
+<p class="sec-p">→ تستطيع فوترة 5 قطع.</p>
+<h3 class="sec-h3">مثال 2 – استلام جزئي</h3>
+<p class="sec-p">طلبت 2</p>
+<p class="sec-p">استلمت 1</p>
+<h4 class="sec-h4">النظام:</h4>
+<ul class="sec-list">
+<li>يعرض لك Back Order</li>
+<li>Billing Status = Waiting Bills</li>
+<li>الفاتورة تجلب 1 فقط</li>
+</ul>
+<h3 class="sec-h3">ماذا لو حاولت إنشاء فاتورة قبل الاستلام؟</h3>
+<ul class="sec-list">
+<li>النظام يسمح بإنشاء Bill</li>
+<li>الكمية تظهر 0</li>
+<li>يمكن تعديلها يدويًا ⚠️</li>
+<li>يمكن تأكيدها</li>
+</ul>
+<p class="sec-p">❗ وهنا نقطة ضعف في الإصدار الجديد.</p>
+<h2 class="sec-h2">5️⃣ Billing Status</h2>
+<p class="sec-p">داخل Purchase Orders يوجد:</p>
+<p class="sec-strong"><strong>Billing Status</strong></p>
+<h4 class="sec-h4">الحالات:</h4>
+<div class="table-wrap"><table>
+<tr><th>الحالة</th><th>المعنى</th></tr>
+<tr><td>To Bill</td><td>جاهز للفوترة</td></tr>
+<tr><td>Waiting Bills</td><td>تم الاستلام ولم تتم الفوترة</td></tr>
+<tr><td>Fully Billed</td><td>تم الفوترة بالكامل</td></tr>
+<tr><td>Nothing to Bill</td><td>لا يوجد شيء للفوترة</td></tr>
+<tr><td>Partially Billed</td><td>فوترة جزئية</td></tr>
+</table></div>
+<h3 class="sec-h3">استخدام عملي</h3>
+<p class="sec-p">بدل البحث اليدوي:</p>
+<p class="sec-p">لتعرف:</p>
+<ul class="sec-list">
+<li>ما الذي يحتاج فوترة</li>
+<li>ما الذي تم فوترته</li>
+<li>ما الذي لا يحتاج إجراء</li>
+</ul>
+<h2 class="sec-h2">6️⃣ Back Order</h2>
+<p class="sec-p">عند استلام كمية أقل من المطلوبة:</p>
+<p class="sec-p">النظام يسألك:</p>
+<h4 class="sec-h4">نعم:</h4>
+<ul class="sec-list">
+<li>ينشئ حركة مخزنية جديدة للكمية المتبقية</li>
+</ul>
+<h4 class="sec-h4">لا:</h4>
+<ul class="sec-list">
+<li>يعتبر الكمية المتبقية ملغاة</li>
+</ul>
+<h2 class="sec-h2">7️⃣ Upload Bill vs Create Bill</h2>
+<p class="sec-p">في الإصدار الجديد:</p>
+<p class="sec-p">تم التركيز على:</p>
+<h4 class="sec-h4">الهدف:</h4>
+<ul class="sec-list">
+<li>رفع فاتورة المورد الفعلية</li>
+<li>تعزيز الحوكمة</li>
+<li>ربط الفاتورة بمستند رسمي</li>
+</ul>
+<p class="sec-p">قبل ذلك:</p>
+<ul class="sec-list">
+<li>كان Create Bill مباشر من PO</li>
+</ul>
+<p class="sec-p">الآن:</p>
+<ul class="sec-list">
+<li>Upload Bill أساسي</li>
+<li>Create Bill متاح من قائمة PO</li>
+</ul>
+<h2 class="sec-h2">8️⃣ مقارنة الإصدار الجديد بالقديم</h2>
+<h3 class="sec-h3">في الإصدارات السابقة (مثل 18):</h3>
+<ul class="sec-list">
+<li>كان النظام يمنع إنشاء الفاتورة قبل الاستلام عند اختيار Received Policy</li>
+<li>كانت الحوكمة أقوى</li>
+</ul>
+<h3 class="sec-h3">في الإصدار الجديد:</h3>
+<ul class="sec-list">
+<li>يسمح بالإنشاء</li>
+<li>الكمية تظهر 0</li>
+<li>يمكن تعديلها يدويًا</li>
+<li>يمكن تأكيدها</li>
+</ul>
+<p class="sec-p">⚠️ هذا يمثل ضعف رقابي</p>
+<h2 class="sec-h2">9️⃣ Ordered Quantity Scenario</h2>
+<p class="sec-p">عند اختيار:</p>
+<h4 class="sec-h4">النظام يسمح بـ:</h4>
+<ul class="sec-list">
+<li>إنشاء الفاتورة فور Confirm</li>
+<li>حتى لو لم يتم الاستلام</li>
+</ul>
+<h4 class="sec-h4">الفرق الأساسي:</h4>
+<div class="table-wrap"><table>
+<tr><th>الحالة</th><th>Received Policy</th><th>Ordered Policy</th></tr>
+<tr><td>استلام كامل</td><td>فوترة كاملة</td><td>فوترة كاملة</td></tr>
+<tr><td>استلام جزئي</td><td>فوترة جزئية</td><td>فوترة كاملة</td></tr>
+<tr><td>بدون استلام</td><td>لا فوترة (عمليًا)</td><td>فوترة كاملة</td></tr>
+</table></div>
+<h2 class="sec-h2">🔟 المنتجات الخدمية (Service Products)</h2>
+<p class="sec-p">المنتجات الخدمية:</p>
+<ul class="sec-list">
+<li>لا يوجد لها حركة مخزنية</li>
+<li>لا يوجد استلام فعلي</li>
+<li>لذلك النظام يجعلها تلقائيًا:</li>
+</ul>
+<h4 class="sec-h4">لماذا؟</h4>
+<p class="sec-p">لأن:</p>
+<ul class="sec-list">
+<li>لا يوجد Stock Movement</li>
+<li>لا يمكن ربطها بـ Received</li>
+</ul>
+<p class="sec-p">⚠️ إذا جعلتها Received:</p>
+<ul class="sec-list">
+<li>الفاتورة ستظهر بكمية 0</li>
+<li>سيعتقد العميل أن النظام به مشكلة</li>
+</ul>
+<h2 class="sec-h2">Practical Steps</h2>
+<h3 class="sec-h3">Step-by-Step: تغيير Control Policy</h3>
+<ul class="sec-list">
+<li>Purchase</li>
+<li>Products</li>
+<li>افتح المنتج</li>
+<li>Purchase Tab</li>
+<li>Vendor Bills Section</li>
+<li>اختر:</li>
+<li>On Received Quantities</li>
+<li>أو On Ordered Quantities</li>
+<li>Save</li>
+</ul>
+<h3 class="sec-h3">Step-by-Step: متابعة الفواتير</h3>
+<ul class="sec-list">
+<li>Purchase → Orders</li>
+<li>Group By → Billing Status</li>
+<li>حدد:</li>
+<li>Waiting Bills</li>
+<li>To Bill</li>
+<li>Fully Billed</li>
+<li>Select → Create Bill</li>
+</ul>
+<h3 class="sec-h3">Step-by-Step: استلام جزئي</h3>
+<ul class="sec-list">
+<li>Confirm PO</li>
+<li>افتح Receipt</li>
+<li>عدل الكمية المستلمة</li>
+<li>Validate</li>
+<li>اختر:</li>
+<li>Create Back Order</li>
+<li>أو No Back Order</li>
+</ul>
+<h2 class="sec-h2">Important Notes</h2>
+<ul class="sec-list">
+<li>الفاتورة ≠ الدفع</li>
+<li>استلام جزئي = فوترة جزئية (في Received Policy)</li>
+<li>يمكن الجمع بين السياسات حسب المنتج</li>
+<li>Upload Bill يعزز الحوكمة</li>
+<li>الإصدار الجديد أقل صرامة رقابيًا</li>
+<li>يجب تدريب العميل جيدًا لتجنب سوء الاستخدام</li>
+<li>بعض العملاء يتعمدون الخطأ لإثبات أن النظام به مشكلة</li>
+<li>Workaround أفضل من Customization المفرط</li>
+</ul>
+<h2 class="sec-h2">Use Cases</h2>
+<h3 class="sec-h3">شركة تجارية كبيرة</h3>
+<ul class="sec-list">
+<li>تريد عدم إثبات ضريبة إلا بعد الاستلام</li>
+<li>تستخدم Received Policy</li>
+</ul>
+<h3 class="sec-h3">شركة خدمات</h3>
+<ul class="sec-list">
+<li>تشتري استشارات أو أعمال صيانة</li>
+<li>تستخدم Ordered Policy</li>
+</ul>
+<h3 class="sec-h3">مشروع مختلط</h3>
+<ul class="sec-list">
+<li>بضائع مادية → Received</li>
+<li>خدمات → Ordered</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">Control Policy هي أداة تحكم محورية في دورة المشتريات.</p>
+<p class="sec-p">تحدد:</p>
+<ul class="sec-list">
+<li>متى تثبت المديونية</li>
+<li>متى يتم إنشاء Vendor Bill</li>
+<li>مدى قوة الحوكمة المالية</li>
+</ul>
+<p class="sec-p">يوجد سياستان أساسيتان:</p>
+<p class="sec-strong"><strong>On Received Quantities</strong></p>
+<p class="sec-strong"><strong>On Ordered Quantities</strong></p>
+<p class="sec-p">لكل منهما استخدام مختلف حسب طبيعة النشاط.</p>
+<p class="sec-p">الإصدار الجديد من أودو أضاف Upload Bill لكنه أضعف جانب المنع الرقابي.</p>
+<p class="sec-p">القرار النهائي في الـ Implementation يعتمد على:</p>
+<ul class="sec-list">
+<li>طبيعة الشركة</li>
+<li>سياستها الضريبية</li>
+<li>مستوى الحوكمة المطلوب</li>
+</ul>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>افصل دائمًا بين PO و Receipt و Bill و Payment.</li>
+<li>Received Policy = حوكمة أعلى.</li>
+<li>Ordered Policy = مرونة أعلى.</li>
+<li>المنتجات الخدمية تعمل Ordered تلقائيًا.</li>
+<li>Billing Status أداة مهمة للمتابعة.</li>
+<li>لا تعتمد على منع النظام فقط — اعتمد على التدريب والرقابة.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>في 80% من المشاريع التجارية استخدم Received Policy.</li>
+<li>للخدمات استخدم Ordered Policy.</li>
+<li>درّب العميل على الفرق بين Draft و Confirm.</li>
+<li>استخدم Group By Billing Status يوميًا.</li>
+<li>اعتمد Workarounds قبل التفكير في Customization.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<ul class="sec-list">
+<li>الخلط بين الفاتورة والدفع.</li>
+<li>تفعيل Received Policy للخدمات.</li>
+<li>عدم متابعة Billing Status.</li>
+<li>تأكيد Bill بدون مراجعة.</li>
+<li>الاعتماد على النظام دون حوكمة داخلية.</li>
+<li>عمل Customization بدون دراسة أثره على باقي النظام.</li>
+</ul>
+      </div>
+    </div>
+    <div class="section" id="sec10" style="display:none">
+      <div class="sec-header" style="border-left-color:#6366f1">
+        <div class="sec-emoji">📄</div>
+        <div>
+          <h1 class="sec-title">Purchase Agreements – Blanket Orders</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Session Overview</h2>
+<p class="sec-p">في هذه السيشن تم شرح مفهوم</p>
+<p class="sec-strong"><strong>اتفاقيات الشراء (Purchase Agreements)</strong></p>
+<p class="sec-p">مع التركيز على نوع مهم جدًا وهو:</p>
+<p class="sec-strong"><strong>Blanket Order (عقد شراء طويل المدى مع مورد)</strong></p>
+<p class="sec-p">السيشن توضح كيف تستخدم الشركات الكبيرة والمصانع العقود طويلة المدى لضمان:</p>
+<ul class="sec-list">
+<li>استمرارية التوريد</li>
+<li>ثبات الأسعار</li>
+<li>الالتزام بالكميات</li>
+<li>عدم توقف الإنتاج</li>
+<li>التخطيط السنوي بناءً على خطة المبيعات</li>
+</ul>
+<p class="sec-p">هذه الخاصية تعتبر من الأدوات المتقدمة في موديول المشتريات وتستخدم في بيئات الأعمال الاحترافية.</p>
+<h2 class="sec-h2">Main Topics Covered</h2>
+<ul class="sec-list">
+<li>مفهوم Purchase Agreements</li>
+<li>تفعيل الميزة من الإعدادات</li>
+<li>Blanket Order كعقد طويل المدى</li>
+<li>تحديد المورد وفترة التعاقد</li>
+<li>جدولة الكميات داخل العقد</li>
+<li>إنشاء RFQ مرتبط بالاتفاقية (3 طرق)</li>
+<li>تتبع الكميات المتفق عليها مقابل المطلوبة</li>
+<li>Source Tracking</li>
+<li>استخدام Activities للتذكير</li>
+<li>إغلاق الاتفاقية (Close)</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">1️⃣ لماذا تستخدم الشركات Purchase Agreements؟</h2>
+<p class="sec-p">الشركات الكبيرة لا تشتري بشكل عشوائي.</p>
+<p class="sec-p">بل تقوم بـ:</p>
+<ul class="sec-list">
+<li>إعداد خطة مبيعات سنوية</li>
+<li>تقدير الاحتياج السنوي</li>
+<li>التعاقد مع موردين بعقود طويلة المدى</li>
+</ul>
+<h4 class="sec-h4">مثال عملي:</h4>
+<p class="sec-p">شركة تخطط لبيع 500,000 قطعة خلال السنة</p>
+<p class="sec-p">→ تحتاج عقد توريد يغطي السنة بالكامل</p>
+<p class="sec-p">→ يتم تحديد:</p>
+<ul class="sec-list">
+<li>الكميات</li>
+<li>الأسعار</li>
+<li>جدول التوريد</li>
+</ul>
+<p class="sec-p">بدون عقد:</p>
+<ul class="sec-list">
+<li>قد يتوقف المصنع</li>
+<li>قد لا تتوفر المواد الخام</li>
+<li>قد تتأخر المبيعات</li>
+</ul>
+<h2 class="sec-h2">2️⃣ تفعيل Purchase Agreements</h2>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>Purchase</li>
+<li>Configuration</li>
+<li>Settings</li>
+<li>تفعيل:</li>
+</ul>
+<p class="sec-strong"><strong>Purchase Agreements</strong></p>
+<ul class="sec-list">
+<li>Save</li>
+</ul>
+<p class="sec-p">بعد الحفظ سيظهر Menu جديد:</p>
+<h2 class="sec-h2">3️⃣ ما هو Blanket Order؟</h2>
+<p class="sec-p">هو:</p>
+<p class="sec-p">يحتوي على:</p>
+<ul class="sec-list">
+<li>منتجات محددة</li>
+<li>كميات سنوية</li>
+<li>أسعار ثابتة</li>
+<li>مدة صلاحية</li>
+<li>شروط وأحكام</li>
+</ul>
+<p class="sec-p">⚠️ سؤال امتحان:</p>
+<p class="sec-p">متى تستخدم Purchase Agreement؟</p>
+<p class="sec-p">الإجابة: عند إنشاء عقد طويل المدى مع مورد.</p>
+<h2 class="sec-h2">4️⃣ إنشاء Blanket Order</h2>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>Purchase → Purchase Agreements</li>
+<li>New</li>
+<li>اختيار:</li>
+<li>Vendor (إجباري)</li>
+<li>Responsible</li>
+<li>Agreement Type = Blanket Order</li>
+<li>Validity Period (من – إلى)</li>
+</ul>
+<h3 class="sec-h3">الحقول المهمة</h3>
+<div class="table-wrap"><table>
+<tr><th>الحقل</th><th>التوضيح</th></tr>
+<tr><td>Vendor</td><td>المورد المتعاقد معه</td></tr>
+<tr><td>Agreement Type</td><td>نوع الاتفاقية</td></tr>
+<tr><td>Validity</td><td>مدة العقد (مرجعية فقط)</td></tr>
+<tr><td>Reference</td><td>رقم مرجعي</td></tr>
+<tr><td>Terms & Conditions</td><td>شروط العقد</td></tr>
+</table></div>
+<p class="sec-p">⚠️ مدة الصلاحية Informational فقط</p>
+<p class="sec-p">لا تمنع الطلب خارجها.</p>
+<h2 class="sec-h2">5️⃣ إضافة المنتجات داخل العقد</h2>
+<p class="sec-p">داخل Lines:</p>
+<ul class="sec-list">
+<li>إضافة المنتجات</li>
+<li>تحديد الكمية الإجمالية المتفق عليها</li>
+<li>تحديد السعر المتفق عليه</li>
+</ul>
+<h4 class="sec-h4">مثال:</h4>
+<div class="table-wrap"><table>
+<tr><th>المنتج</th><th>الكمية السنوية</th><th>السعر</th></tr>
+<tr><td>كرسي مكتب</td><td>100</td><td>7000</td></tr>
+<tr><td>ميكروويف</td><td>20</td><td>12000</td></tr>
+<tr><td>تلفزيون 55</td><td>30</td><td>3500</td></tr>
+</table></div>
+<h2 class="sec-h2">6️⃣ جدولة التسليم داخل العقد</h2>
+<p class="sec-p">النظام لا ينشئ PO تلقائيًا.</p>
+<p class="sec-p">لذلك نكتب في Description:</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>15 فبراير → 20 كرسي</li>
+<li>28 فبراير → 80 كرسي</li>
+<li>وهكذا</li>
+</ul>
+<p class="sec-p">هذا يعمل كمرجع للمورد.</p>
+<h2 class="sec-h2">7️⃣ استخدام Activities للتذكير</h2>
+<p class="sec-p">بما أن النظام لا ينشئ أوامر تلقائيًا:</p>
+<p class="sec-p">نستخدم Activities:</p>
+<h3 class="sec-h3">مثال:</h3>
+<div class="table-wrap"><table>
+<tr><th>التاريخ</th><th>النشاط</th></tr>
+<tr><td>15 فبراير</td><td>Create RFQ</td></tr>
+<tr><td>18 فبراير</td><td>Call Vendor</td></tr>
+<tr><td>20 فبراير</td><td>Confirm PO</td></tr>
+</table></div>
+<p class="sec-p">هذه الأنشطة تظهر في Dashboard للتذكير.</p>
+<h2 class="sec-h2">8️⃣ طرق إنشاء RFQ مرتبط بالعقد</h2>
+<p class="sec-p">يوجد</p>
+<p class="sec-strong"><strong>3 طرق رسمية</strong></p>
+<h3 class="sec-h3">الطريقة الأولى: New Quotation من داخل الاتفاقية</h3>
+<ul class="sec-list">
+<li>من Blanket Order</li>
+<li>New Quotation</li>
+<li>يتم جلب المنتجات تلقائيًا</li>
+<li>تعديل الكميات حسب الدفعة المطلوبة</li>
+<li>Confirm</li>
+</ul>
+<p class="sec-p">بعد Confirm:</p>
+<ul class="sec-list">
+<li>يتم تحديث الكمية المطلوبة داخل العقد</li>
+</ul>
+<h3 class="sec-h3">الطريقة الثانية: Smart Button</h3>
+<p class="sec-p">داخل الاتفاقية يوجد Smart Button يعرض:</p>
+<p class="sec-p">يمكن من داخله:</p>
+<ul class="sec-list">
+<li>New</li>
+<li>إنشاء RFQ مباشرة</li>
+<li>Confirm</li>
+</ul>
+<h3 class="sec-h3">الطريقة الثالثة: من شاشة RFQ مباشرة</h3>
+<ul class="sec-list">
+<li>Purchase → RFQ</li>
+<li>New</li>
+<li>اختر Vendor أولًا ⚠️</li>
+<li>يظهر حقل Agreement</li>
+<li>اختر Blanket Order</li>
+<li>يتم جلب المنتجات تلقائيًا</li>
+</ul>
+<p class="sec-p">⚠️ مهم:</p>
+<p class="sec-p">يجب اختيار Vendor أولًا</p>
+<p class="sec-p">وإلا لن تظهر الاتفاقية.</p>
+<h2 class="sec-h2">9️⃣ هل يمكن طلب كمية أكبر من المتفق عليها؟</h2>
+<p class="sec-p">الإجابة:</p>
+<p class="sec-p">النظام يسمح بطلب كميات أكبر.</p>
+<p class="sec-p">لكن عند الرجوع إلى الاتفاقية سيظهر:</p>
+<ul class="sec-list">
+<li>المتفق عليه</li>
+<li>المطلوب فعليًا</li>
+</ul>
+<p class="sec-p">وهذا مفيد للتقارير.</p>
+<p class="sec-p">⚠️ سؤال امتحان:</p>
+<p class="sec-p">هل يمكن تجاوز الكمية المتفق عليها؟</p>
+<p class="sec-p">نعم، النظام لا يمنع ذلك.</p>
+<h2 class="sec-h2">🔟 إغلاق الاتفاقية</h2>
+<p class="sec-p">بعد انتهاء العقد:</p>
+<ul class="sec-list">
+<li>اضغط</li>
+</ul>
+<p class="sec-strong"><strong>Close</strong></p>
+<p class="sec-p">يتم:</p>
+<ul class="sec-list">
+<li>إغلاق الاتفاقية</li>
+<li>منع استخدامها في أوامر جديدة</li>
+</ul>
+<p class="sec-p">يمكن الإغلاق:</p>
+<ul class="sec-list">
+<li>سواء تم طلب كل الكميات</li>
+<li>أو طلب أقل</li>
+<li>أو حتى لم يتم الطلب إطلاقًا</li>
+</ul>
+<h2 class="sec-h2">1️⃣1️⃣ Source Tracking</h2>
+<p class="sec-p">داخل RFQ يوجد حقل:</p>
+<p class="sec-p">يعرض:</p>
+<ul class="sec-list">
+<li>مصدر إنشاء الطلب</li>
+</ul>
+<p class="sec-p">مثلاً:</p>
+<ul class="sec-list">
+<li>من Purchase Request</li>
+<li>من Blanket Order</li>
+</ul>
+<h3 class="sec-h3">فلترة الأوامر القادمة من Blanket Order</h3>
+<h4 class="sec-h4">Step-by-Step</h4>
+<ul class="sec-list">
+<li>Purchase → RFQ</li>
+<li>إضافة عمود Source</li>
+<li>Filter → Contains → اسم الاتفاقية</li>
+</ul>
+<p class="sec-p">يمكن حفظ الفلتر كمفضل.</p>
+<h2 class="sec-h2">Important Notes</h2>
+<ul class="sec-list">
+<li>Blanket Order لا ينشئ PO تلقائيًا.</li>
+<li>هو مجرد عقد مرجعي.</li>
+<li>الأنشطة مهمة جدًا للتذكير.</li>
+<li>النظام لا يمنع تجاوز الكميات.</li>
+<li>يجب اختيار Vendor أولًا عند الربط.</li>
+<li>Validity Period لا تمنع التنفيذ خارج التاريخ.</li>
+<li>يمكن Reset to Draft عند الإلغاء بالخطأ.</li>
+</ul>
+<h2 class="sec-h2">Use Cases</h2>
+<h3 class="sec-h3">مصنع مواد خام</h3>
+<ul class="sec-list">
+<li>يحتاج توريد شهري ثابت</li>
+<li>يتعاقد سنويًا</li>
+<li>يستخدم Blanket Order</li>
+</ul>
+<h3 class="sec-h3">شركة أجهزة</h3>
+<ul class="sec-list">
+<li>تتفق مع مورد رئيسي على أسعار خاصة</li>
+<li>تطلب على دفعات</li>
+<li>تحتاج مرجعية ثابتة</li>
+</ul>
+<h3 class="sec-h3">شركة كبيرة متعددة الفروع</h3>
+<ul class="sec-list">
+<li>تريد أسعار موحدة</li>
+<li>تحتاج رقابة على إجمالي الطلبات السنوية</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">Purchase Agreements – Blanket Orders تسمح بإنشاء:</p>
+<ul class="sec-list">
+<li>عقد طويل المدى</li>
+<li>مع مورد محدد</li>
+<li>بكميات وأسعار متفق عليها</li>
+<li>خلال فترة زمنية محددة</li>
+</ul>
+<p class="sec-p">لا تنشئ أوامر تلقائيًا</p>
+<p class="sec-p">لكن تساعد على:</p>
+<ul class="sec-list">
+<li>تنظيم الطلبات</li>
+<li>مراقبة الكميات</li>
+<li>تثبيت الأسعار</li>
+<li>التخطيط السنوي</li>
+</ul>
+<p class="sec-p">يمكن إنشاء RFQ مرتبط بالعقد بثلاث طرق.</p>
+<p class="sec-p">النظام يسمح بتجاوز الكميات لكنه يعرض الفارق في التقارير.</p>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>Blanket Order = عقد طويل المدى.</li>
+<li>Vendor إلزامي.</li>
+<li>لا يوجد توليد تلقائي لـ PO.</li>
+<li>يمكن إنشاء RFQ بثلاث طرق.</li>
+<li>يمكن تجاوز الكميات المتفق عليها.</li>
+<li>Source مفيد للتتبع.</li>
+<li>Activities ضرورية للتذكير.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>استخدم Blanket Orders في المصانع والشركات الكبيرة.</li>
+<li>حدد الأسعار المتفق عليها بوضوح.</li>
+<li>استخدم Activities لجدولة الطلبات.</li>
+<li>راقب الكميات المطلوبة مقابل المتفق عليها.</li>
+<li>أغلق الاتفاقية بعد الانتهاء.</li>
+<li>احتفظ بنسخة مطبوعة موقعة من العقد.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<ul class="sec-list">
+<li>الاعتقاد أن النظام ينشئ PO تلقائيًا.</li>
+<li>عدم استخدام Activities.</li>
+<li>نسيان اختيار Vendor قبل ربط الاتفاقية.</li>
+<li>الاعتماد على Validity Period كآلية منع.</li>
+<li>عدم مراقبة تجاوز الكميات.</li>
+<li>عدم إغلاق الاتفاقية بعد الانتهاء.</li>
+</ul>
+      </div>
+    </div>
+    <div class="section" id="sec11" style="display:none">
+      <div class="sec-header" style="border-left-color:#14b8a6">
+        <div class="sec-emoji">⚖️</div>
+        <div>
+          <h1 class="sec-title">Purchase Agreements – Alternatives</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Session Overview</h2>
+<p class="sec-p">في هذه السيشن تم شرح النوع الثاني من</p>
+<p class="sec-strong"><strong>Purchase Agreements</strong></p>
+<p class="sec-p">وهو:</p>
+<p class="sec-strong"><strong>Alternatives (المقارنات بين الموردين / المناقصات)</strong></p>
+<p class="sec-p">هذا النوع يُستخدم عندما تقوم الشركة بـ:</p>
+<ul class="sec-list">
+<li>طلب عروض أسعار من أكثر من مورد</li>
+<li>مقارنة الأسعار</li>
+<li>مقارنة مواعيد التسليم</li>
+<li>اختيار الأفضل لكل منتج</li>
+<li>تنفيذ سياسة المناقصات</li>
+</ul>
+<p class="sec-p">هذه الخاصية تمثل بيئة العمل الحقيقية في:</p>
+<ul class="sec-list">
+<li>الشركات الكبرى</li>
+<li>المصانع</li>
+<li>الجهات الحكومية</li>
+<li>الشركات التي تعمل بنظام Tender</li>
+</ul>
+<h2 class="sec-h2">Main Topics Covered</h2>
+<ul class="sec-list">
+<li>تفعيل Alternative Agreements</li>
+<li>إنشاء RFQ وربطه بموردين متعددين</li>
+<li>Copy Products</li>
+<li>شاشة Compare Product Lines</li>
+<li>آلية التمييز بالألوان (Green Highlight)</li>
+<li>Choose vs Clear</li>
+<li>Keep Alternatives vs Cancel Alternatives</li>
+<li>اختيار مورد مختلف لكل منتج</li>
+<li>تتبع نتائج المقارنة</li>
+<li>Link to Existing RFQ (في حالة النسيان)</li>
+<li>السيناريوهات المتقدمة للمقارنة</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">1️⃣ ما هي Alternatives؟</h2>
+<p class="sec-p">Alternatives تعني:</p>
+<p class="sec-p">هي تمثل مناقصة مصغّرة داخل النظام.</p>
+<h2 class="sec-h2">2️⃣ تفعيل Alternatives</h2>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>Purchase</li>
+<li>Configuration</li>
+<li>Settings</li>
+<li>فعّل:</li>
+</ul>
+<p class="sec-strong"><strong>Purchase Agreements</strong></p>
+<ul class="sec-list">
+<li>سيظهر أسفلها:</li>
+</ul>
+<p class="sec-strong"><strong>Alternatives</strong></p>
+<ul class="sec-list">
+<li>فعّل Alternatives</li>
+<li>Save</li>
+</ul>
+<p class="sec-p">⚠️ ملاحظة:</p>
+<p class="sec-p">Alternatives لا تظهر إلا بعد تفعيل Purchase Agreements أولًا.</p>
+<h2 class="sec-h2">3️⃣ إنشاء أول RFQ (العرض الأساسي)</h2>
+<ul class="sec-list">
+<li>Purchase → RFQ</li>
+<li>New</li>
+<li>اختر المورد الأول</li>
+<li>أضف المنتجات</li>
+<li>أدخل السعر المتوقع</li>
+<li>أدخل Expected Arrival</li>
+<li>Save</li>
+</ul>
+<p class="sec-p">سيظهر Tab جديد:</p>
+<h2 class="sec-h2">4️⃣ إنشاء عرض بديل (Create Alternative)</h2>
+<p class="sec-p">داخل RFQ الأول:</p>
+<ul class="sec-list">
+<li>افتح Tab Alternatives</li>
+<li>اضغط Create Alternative</li>
+<li>اختر المورد الثاني</li>
+<li>خيار</li>
+</ul>
+<p class="sec-strong"><strong>Copy Products</strong></p>
+<h3 class="sec-h3">ما معنى Copy Products؟</h3>
+<p class="sec-p">يعني:</p>
+<ul class="sec-list">
+<li>نسخ نفس المنتجات</li>
+<li>بنفس الكميات</li>
+<li>من العرض الأساسي</li>
+</ul>
+<p class="sec-p">حتى تكون المقارنة عادلة ودقيقة.</p>
+<h2 class="sec-h2">5️⃣ شاشة المقارنة (Compare Product Lines)</h2>
+<p class="sec-p">بعد إنشاء أكثر من Alternative:</p>
+<p class="sec-p">اضغط:</p>
+<p class="sec-p">سيظهر:</p>
+<ul class="sec-list">
+<li>المنتجات مجمعة</li>
+<li>كل مورد تحت المنتج</li>
+<li>السعر</li>
+<li>تاريخ التسليم</li>
+<li>الكمية</li>
+</ul>
+<h2 class="sec-h2">6️⃣ نظام التمييز بالألوان</h2>
+<p class="sec-p">النظام يلون باللون الأخضر:</p>
+<div class="table-wrap"><table>
+<tr><th>المعيار</th><th>اللون الأخضر يظهر عند</th></tr>
+<tr><td>السعر</td><td>أقل سعر</td></tr>
+<tr><td>تاريخ التسليم</td><td>أقرب موعد</td></tr>
+</table></div>
+<p class="sec-p">⚠️ المقارنة تعتمد فقط على:</p>
+<ul class="sec-list">
+<li>Price</li>
+<li>Expected Delivery Date</li>
+</ul>
+<h2 class="sec-h2">7️⃣ اختيار المورد (Choose)</h2>
+<p class="sec-p">عند الضغط على:</p>
+<p class="sec-p">يحدث التالي:</p>
+<ul class="sec-list">
+<li>تثبيت الكمية عند المورد المختار</li>
+<li>تصفير نفس المنتج عند الموردين الآخرين</li>
+<li>الاحتفاظ بباقي المنتجات كما هي</li>
+</ul>
+<p class="sec-p">يمكنك اختيار مورد مختلف لكل منتج.</p>
+<h2 class="sec-h2">8️⃣ مثال متقدم (اختيار مورد مختلف لكل منتج)</h2>
+<p class="sec-p">لديك 4 موردين:</p>
+<div class="table-wrap"><table>
+<tr><th>المنتج</th><th>المورد المختار</th></tr>
+<tr><td>Laptop</td><td>المورد الأسرع</td></tr>
+<tr><td>Mobile</td><td>المورد الأرخص</td></tr>
+<tr><td>Tablet</td><td>مورد ثالث</td></tr>
+<tr><td>TV</td><td>مورد رابع</td></tr>
+</table></div>
+<p class="sec-p">النظام يسمح بذلك.</p>
+<p class="sec-p">بعد الاختيار:</p>
+<ul class="sec-list">
+<li>كل RFQ يحتفظ فقط بالمنتجات المختارة له</li>
+<li>باقي المنتجات تصبح 0</li>
+</ul>
+<h2 class="sec-h2">9️⃣ Confirm Order – مهم جدًا</h2>
+<p class="sec-p">عند Confirm لأحد العروض:</p>
+<p class="sec-p">سيظهر خياران:</p>
+<h3 class="sec-h3">Keep Alternatives</h3>
+<ul class="sec-list">
+<li>يترك باقي RFQs كـ Draft</li>
+<li>يمكنك استخدامها لاحقًا</li>
+</ul>
+<h3 class="sec-h3">Cancel Alternatives</h3>
+<ul class="sec-list">
+<li>يلغي العروض الأخرى</li>
+</ul>
+<p class="sec-p">⚠️ في حالة المقارنة بين أكثر من مورد واختيار مورد مختلف لكل منتج:</p>
+<p class="sec-p">يجب استخدام</p>
+<p class="sec-strong"><strong>Keep Alternatives</strong></p>
+<p class="sec-p">وليس Cancel.</p>
+<h2 class="sec-h2">🔟 إلغاء العروض غير المختارة</h2>
+<p class="sec-p">إذا أحد الموردين لم يتم اختيار أي منتج منه:</p>
+<ul class="sec-list">
+<li>يمكن Cancel RFQ الخاص به يدويًا.</li>
+</ul>
+<h2 class="sec-h2">1️⃣1️⃣ Link to Existing RFQ</h2>
+<p class="sec-p">إذا نسيت استخدام Create Alternative من البداية:</p>
+<p class="sec-p">يمكنك الربط يدويًا.</p>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>افتح أحد RFQs</li>
+<li>Alternatives Tab</li>
+<li>اختر:</li>
+</ul>
+<ul class="sec-list">
+<li>اختر RFQ آخر Draft</li>
+<li>سيتم ربطهما</li>
+<li>يمكنك المقارنة بينهما</li>
+</ul>
+<p class="sec-p">⚠️ يظهر فقط RFQs بحالة Draft.</p>
+<h2 class="sec-h2">1️⃣2️⃣ Group By Product (الأفضل للمقارنة)</h2>
+<p class="sec-p">عند المقارنة:</p>
+<p class="sec-p">يفضل استخدام:</p>
+<p class="sec-p">لماذا؟</p>
+<p class="sec-p">لأنك تقارن:</p>
+<ul class="sec-list">
+<li>نفس المنتج</li>
+<li>بين جميع الموردين</li>
+<li>بشكل مباشر</li>
+</ul>
+<p class="sec-p">بدل عرض كل مورد بكل منتجاته.</p>
+<h2 class="sec-h2">1️⃣3️⃣ Source Tracking</h2>
+<p class="sec-p">بعد إنشاء RFQs من Alternative:</p>
+<p class="sec-p">يمكنك تتبع المصدر من:</p>
+<p class="sec-p">يمكن فلترة الطلبات القادمة من Tender أو Alternative.</p>
+<h2 class="sec-h2">Practical Steps</h2>
+<h3 class="sec-h3">إنشاء مناقصة كاملة من الصفر</h3>
+<ul class="sec-list">
+<li>إنشاء RFQ للمورد الأول</li>
+<li>Create Alternative</li>
+<li>اختيار المورد الثاني</li>
+<li>Copy Products</li>
+<li>إدخال الأسعار والتواريخ</li>
+<li>Compare Product Lines</li>
+<li>Choose لكل منتج</li>
+<li>Confirm مع Keep Alternatives</li>
+</ul>
+<h3 class="sec-h3">ربط عروض موجودة مسبقًا</h3>
+<ul class="sec-list">
+<li>فتح RFQ</li>
+<li>Alternatives</li>
+<li>Link to Existing RFQ</li>
+<li>Compare</li>
+<li>Choose</li>
+</ul>
+<h2 class="sec-h2">Important Notes</h2>
+<ul class="sec-list">
+<li>النظام لا يمنع اختيار مورد مختلف لكل منتج.</li>
+<li>المقارنة تعتمد فقط على السعر والتاريخ.</li>
+<li>Choose يصفر نفس المنتج عند الآخرين.</li>
+<li>Confirm قد يلغي البدائل إذا اخترت Cancel.</li>
+<li>Alternatives تعمل فقط على RFQs Draft.</li>
+<li>يجب اختيار المورد قبل ظهور Agreement.</li>
+</ul>
+<h2 class="sec-h2">Use Cases</h2>
+<h3 class="sec-h3">شركة أجهزة إلكترونية</h3>
+<ul class="sec-list">
+<li>تطلب عروض من:</li>
+<li>جرير</li>
+<li>اكسترا</li>
+<li>تريد لاين</li>
+<li>تختار الأرخص أو الأسرع</li>
+</ul>
+<h3 class="sec-h3">مصنع</h3>
+<ul class="sec-list">
+<li>يقارن موردين للمواد الخام</li>
+<li>يختار الأسرع للمواد الحرجة</li>
+<li>يختار الأرخص للمواد غير الحرجة</li>
+</ul>
+<h3 class="sec-h3">جهة حكومية</h3>
+<ul class="sec-list">
+<li>تعمل مناقصة رسمية</li>
+<li>توثق العروض</li>
+<li>تحتفظ بالعروض غير المختارة</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">Alternatives تسمح بإنشاء:</p>
+<ul class="sec-list">
+<li>مناقصة داخل النظام</li>
+<li>مقارنة بين موردين متعددين</li>
+<li>اختيار أفضل عرض</li>
+<li>توزيع المنتجات على أكثر من مورد</li>
+</ul>
+<p class="sec-p">المقارنة تعتمد على:</p>
+<ul class="sec-list">
+<li>السعر</li>
+<li>تاريخ التسليم</li>
+</ul>
+<p class="sec-p">يمكنك:</p>
+<ul class="sec-list">
+<li>اختيار مورد مختلف لكل منتج</li>
+<li>الاحتفاظ بالعروض الأخرى</li>
+<li>إلغاء العروض غير المطلوبة</li>
+<li>ربط عروض موجودة سابقًا</li>
+</ul>
+<p class="sec-p">هذه الميزة تمثل بيئة المناقصات الاحترافية في الشركات الكبرى.</p>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>Alternatives = Tender System داخل Odoo.</li>
+<li>تفعيلها يتطلب Purchase Agreements أولًا.</li>
+<li>Copy Products يجعل المقارنة عادلة.</li>
+<li>Choose يصفر نفس المنتج عند الموردين الآخرين.</li>
+<li>يمكن اختيار مورد مختلف لكل منتج.</li>
+<li>استخدم Keep Alternatives بحذر.</li>
+<li>Link to Existing RFQ ينقذك عند النسيان.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>استخدم Alternatives عند مقارنة أكثر من مورد.</li>
+<li>قارن دائمًا باستخدام Group By Product.</li>
+<li>راقب فرق السعر مقابل فرق التسليم.</li>
+<li>احتفظ بالعروض المهمة.</li>
+<li>درّب فريق المشتريات على استخدام Choose بدقة.</li>
+<li>لا تستخدم Cancel Alternatives قبل التأكد من الاختيار النهائي.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<ul class="sec-list">
+<li>نسيان تفعيل Purchase Agreements.</li>
+<li>نسيان اختيار المورد قبل ربط الاتفاقية.</li>
+<li>الضغط على Cancel بدل Keep.</li>
+<li>الاعتقاد أن النظام يقارن الجودة (هو يقارن السعر والتاريخ فقط).</li>
+<li>عدم تصفير المنتجات يدويًا عند اختيار خاطئ.</li>
+<li>عدم ربط RFQs الموجودة مسبقًا بالمقارنة.</li>
+</ul>
+      </div>
+    </div>
+    <div class="section" id="sec12" style="display:none">
+      <div class="sec-header" style="border-left-color:#ef4444">
+        <div class="sec-emoji">📋</div>
+        <div>
+          <h1 class="sec-title">Purchase Agreements – Purchase Template</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Session Overview</h2>
+<p class="sec-p">في هذه السيشن تم شرح النوع الثالث ضمن</p>
+<p class="sec-strong"><strong>Purchase Agreements</strong></p>
+<p class="sec-p">وهو:</p>
+<p class="sec-strong"><strong>Purchase Template (Quotation Template in Purchase)</strong></p>
+<p class="sec-p">وهو مفهوم يُستخدم لتسهيل عمليات الشراء المتكررة التي تحتوي على:</p>
+<ul class="sec-list">
+<li>نفس المنتجات</li>
+<li>نفس البندل (Bundle)</li>
+<li>أحيانًا نفس الكميات</li>
+<li>وأحيانًا بدون أسعار ثابتة</li>
+</ul>
+<p class="sec-p">الميزة الأساسية هنا هي:</p>
+<h2 class="sec-h2">Main Topics Covered</h2>
+<ul class="sec-list">
+<li>مفهوم Quotation Template في المشتريات</li>
+<li>أصل الفكرة (من المبيعات)</li>
+<li>الفرق بين Blanket Order و Purchase Template</li>
+<li>تفعيل Purchase Template</li>
+<li>إنشاء Template جديد</li>
+<li>استخدام Template داخل RFQ</li>
+<li>هل المورد إلزامي؟</li>
+<li>التعامل مع الأسعار والكميات</li>
+<li>مفهوم Bundle</li>
+<li>Use Cases عملية</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">1️⃣ ما هو Purchase Template؟</h2>
+<p class="sec-p">هو:</p>
+<p class="sec-p">يمكن أن يحتوي على:</p>
+<ul class="sec-list">
+<li>منتجات فقط</li>
+<li>منتجات + كميات</li>
+<li>منتجات + كميات + أسعار</li>
+</ul>
+<p class="sec-p">حسب طبيعة البزنس.</p>
+<h2 class="sec-h2">2️⃣ أصل الفكرة – من المبيعات</h2>
+<p class="sec-p">الميزة ظهرت أولًا في:</p>
+<ul class="sec-list">
+<li>Sales Module</li>
+</ul>
+<p class="sec-p">مثال عملي:</p>
+<p class="sec-p">مصنع أغذية (مثل مصنع يورد لفنادق وهايبر ماركت)</p>
+<p class="sec-p">العميل:</p>
+<ul class="sec-list">
+<li>يطلب نفس المنتجات كل أول شهر</li>
+<li>بكميات شبه ثابتة</li>
+<li>الطلب قد يحتوي 40–50 منتج</li>
+</ul>
+<p class="sec-p">بدل إدخال 50 Line كل مرة:</p>
+<p class="sec-p">يتم إنشاء</p>
+<p class="sec-strong"><strong>Quotation Template</strong></p>
+<p class="sec-p">باسم العميل.</p>
+<p class="sec-p">ثم بمجرد اختياره → تنزل كل المنتجات مباشرة.</p>
+<h2 class="sec-h2">3️⃣ الفرق بين Blanket Order و Purchase Template</h2>
+<div class="table-wrap"><table>
+<tr><th>المقارنة</th><th>Blanket Order</th><th>Purchase Template</th></tr>
+<tr><td>نوعه</td><td>عقد طويل المدى</td><td>نموذج تسهيل إدخال</td></tr>
+<tr><td>له مدة صلاحية</td><td>نعم</td><td>لا</td></tr>
+<tr><td>يحدد كميات إجمالية</td><td>نعم</td><td>اختياري</td></tr>
+<tr><td>يراقب الكميات المتبقية</td><td>نعم</td><td>لا</td></tr>
+<tr><td>يستخدم للالتزام التعاقدي</td><td>نعم</td><td>لا</td></tr>
+<tr><td>تأثيره محاسبي</td><td>لا مباشر</td><td>لا</td></tr>
+</table></div>
+<p class="sec-p">Purchase Template = أداة سرعة فقط</p>
+<p class="sec-p">Blanket Order = اتفاقية تعاقدية</p>
+<h2 class="sec-h2">4️⃣ تفعيل Purchase Template</h2>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>Purchase</li>
+<li>Configuration</li>
+<li>Settings</li>
+<li>فعّل:</li>
+<li>Purchase Agreements</li>
+<li>Save</li>
+</ul>
+<p class="sec-p">بعدها سيظهر نوع جديد داخل:</p>
+<h2 class="sec-h2">5️⃣ إنشاء Purchase Template</h2>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>Purchase</li>
+<li>Purchase Agreements</li>
+<li>New</li>
+<li>Agreement Type = Purchase Template</li>
+<li>أدخل المنتجات</li>
+</ul>
+<h3 class="sec-h3">هل المورد إلزامي؟</h3>
+<p class="sec-p">❌ لا</p>
+<p class="sec-p">لماذا؟</p>
+<p class="sec-p">لأنك قد تستخدم نفس Template مع أكثر من مورد.</p>
+<p class="sec-p">لكن عند استخدامه داخل RFQ:</p>
+<p class="sec-p">يجب تحديد المورد أولًا حتى يظهر لك الـ Template المرتبط به (إن وجد).</p>
+<h2 class="sec-h2">6️⃣ إدخال المنتجات داخل Template</h2>
+<p class="sec-p">يمكنك إدخال:</p>
+<ul class="sec-list">
+<li>المنتج</li>
+<li>الكمية</li>
+<li>السعر (اختياري)</li>
+<li>Description</li>
+</ul>
+<p class="sec-p">⚠️ السعر لا يُفرض تلقائيًا إن لم يتم تحديده.</p>
+<h2 class="sec-h2">7️⃣ استخدام Template داخل RFQ</h2>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>Purchase → RFQ</li>
+<li>New</li>
+<li>اختر المورد</li>
+<li>في حقل Agreement اختر:</li>
+<li>Purchase Template</li>
+<li>ستنزل المنتجات تلقائيًا</li>
+</ul>
+<h3 class="sec-h3">ماذا يحدث؟</h3>
+<ul class="sec-list">
+<li>يتم إدراج المنتجات</li>
+<li>الكميات حسب Template (إن وُجدت)</li>
+<li>الأسعار حسب Vendor Pricelist أو يتم إدخالها يدويًا</li>
+</ul>
+<h2 class="sec-h2">8️⃣ التعامل مع الأسعار</h2>
+<p class="sec-p">إذا لم تضع سعر في Template:</p>
+<ul class="sec-list">
+<li>السعر لن يظهر تلقائيًا</li>
+<li>يمكنك إدخاله يدويًا</li>
+<li>أو يتم جلبه من Vendor Pricelist</li>
+</ul>
+<p class="sec-p">Template لا يجبر السعر.</p>
+<h2 class="sec-h2">9️⃣ التعامل مع الكميات</h2>
+<p class="sec-p">لديك 3 سيناريوهات:</p>
+<h4 class="sec-h4">الحالة 1 – كميات ثابتة</h4>
+<p class="sec-p">كل شهر تطلب:</p>
+<ul class="sec-list">
+<li>10 أجهزة</li>
+<li>20 قطعة</li>
+<li>5 وحدات</li>
+</ul>
+<p class="sec-p">ضع الكميات داخل Template.</p>
+<h4 class="sec-h4">الحالة 2 – منتجات ثابتة فقط</h4>
+<p class="sec-p">تشتري دائمًا نفس المنتجات، لكن الكميات تختلف.</p>
+<p class="sec-p">الحل:</p>
+<ul class="sec-list">
+<li>ضع المنتجات</li>
+<li>اترك الكميات صفر</li>
+<li>عدّل الكميات وقت إنشاء RFQ</li>
+</ul>
+<h4 class="sec-h4">الحالة 3 – Bundle</h4>
+<h2 class="sec-h2">🔟 مفهوم Bundle</h2>
+<p class="sec-p">Bundle يعني:</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>Laptop</li>
+<li>Mouse</li>
+<li>Keyboard</li>
+<li>Bag</li>
+</ul>
+<p class="sec-p">يتم شراؤهم معًا دائمًا.</p>
+<p class="sec-p">بدل إدخالهم كل مرة:</p>
+<p class="sec-p">تُنشئ Template باسم:</p>
+<p class="sec-p">وتستخدمه عند الحاجة.</p>
+<h2 class="sec-h2">1️⃣1️⃣ مثال عملي كامل</h2>
+<p class="sec-p">شركة تشتري شهريًا:</p>
+<ul class="sec-list">
+<li>50 كرسي</li>
+<li>10 مكاتب</li>
+<li>20 وحدة إضاءة</li>
+<li>5 ميكروويف</li>
+</ul>
+<p class="sec-p">بدل إدخال 4 Lines كل شهر:</p>
+<ul class="sec-list">
+<li>أنشئ Template</li>
+<li>اختره عند إنشاء RFQ</li>
+<li>عدّل الكميات إن لزم</li>
+</ul>
+<h2 class="sec-h2">1️⃣2️⃣ ظهور التحذيرات</h2>
+<p class="sec-p">إذا كان المورد أو المنتج عليه:</p>
+<ul class="sec-list">
+<li>Warning Message</li>
+</ul>
+<p class="sec-p">سيظهر التحذير عند اختيار المورد داخل RFQ.</p>
+<h2 class="sec-h2">Practical Steps</h2>
+<h3 class="sec-h3">إنشاء Template احترافي</h3>
+<ul class="sec-list">
+<li>Purchase → Purchase Agreements</li>
+<li>New</li>
+<li>Agreement Type = Purchase Template</li>
+<li>أدخل المنتجات</li>
+<li>أدخل الكميات (إن لزم)</li>
+<li>Confirm</li>
+</ul>
+<h3 class="sec-h3">استخدام Template في الشراء</h3>
+<ul class="sec-list">
+<li>RFQ</li>
+<li>اختر المورد</li>
+<li>اختر Template</li>
+<li>عدّل الكميات</li>
+<li>Confirm</li>
+</ul>
+<h2 class="sec-h2">Important Notes</h2>
+<ul class="sec-list">
+<li>Template ليس عقدًا.</li>
+<li>Template لا يراقب الكميات.</li>
+<li>Template لا يمنع تجاوز كميات.</li>
+<li>Template مجرد أداة تسريع.</li>
+<li>يمكن استخدام نفس Template مع أكثر من مورد.</li>
+<li>الأسعار يمكن تعديلها.</li>
+<li>الكميات يمكن تعديلها.</li>
+<li>يمكن إنشاء Template بدون كميات.</li>
+</ul>
+<h2 class="sec-h2">Use Cases</h2>
+<h3 class="sec-h3">1️⃣ شركات التجزئة</h3>
+<ul class="sec-list">
+<li>تشتري منتجات عرض موسمي دائمًا معًا.</li>
+</ul>
+<h3 class="sec-h3">2️⃣ شركات تقنية</h3>
+<ul class="sec-list">
+<li>تشتري أجهزة مكتبية كبندل.</li>
+</ul>
+<h3 class="sec-h3">3️⃣ مطاعم / فنادق</h3>
+<ul class="sec-list">
+<li>تشتري مكونات ثابتة شهريًا.</li>
+</ul>
+<h3 class="sec-h3">4️⃣ مصانع</h3>
+<ul class="sec-list">
+<li>تشتري مواد خام متكررة.</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">Purchase Template هو:</p>
+<ul class="sec-list">
+<li>أداة تنظيم</li>
+<li>أداة تسريع</li>
+<li>أداة منع الأخطاء</li>
+<li>أداة تقليل وقت الإدخال</li>
+</ul>
+<p class="sec-p">لا يمثل:</p>
+<ul class="sec-list">
+<li>عقد</li>
+<li>التزام قانوني</li>
+<li>نظام مراقبة كميات</li>
+</ul>
+<p class="sec-p">هو مجرد قالب جاهز للاستخدام المتكرر.</p>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>Purchase Template يسهل الشراء المتكرر.</li>
+<li>لا يشترط مورد عند الإنشاء.</li>
+<li>يستخدم مع RFQ بعد تحديد المورد.</li>
+<li>يمكن وضع كميات أو تركها فارغة.</li>
+<li>لا يفرض أسعار.</li>
+<li>مثالي للبندل.</li>
+<li>ليس بديلًا عن Blanket Order.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>أنشئ Template للطلبات الشهرية المتكررة.</li>
+<li>استخدم أسماء واضحة للـ Templates.</li>
+<li>لا تضع أسعار إذا كانت متغيرة.</li>
+<li>استخدمه للبندل الثابتة.</li>
+<li>درّب فريق المشتريات على استخدامه بدل الإدخال اليدوي.</li>
+<li>لا تخلط بينه وبين Blanket Order.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<ul class="sec-list">
+<li>الاعتقاد أنه عقد ملزم.</li>
+<li>نسيان اختيار المورد قبل اختيار Template.</li>
+<li>وضع أسعار ثابتة رغم تغير السوق.</li>
+<li>الاعتماد عليه لمراقبة الكميات (هو لا يراقب).</li>
+<li>استخدامه في حالات تحتاج Blanket Order.</li>
+<li>إنشاء Template مكرر لنفس الغرض.</li>
+</ul>
+      </div>
+    </div>
+    <div class="section" id="sec13" style="display:none">
+      <div class="sec-header" style="border-left-color:#a855f7">
+        <div class="sec-emoji">🔁</div>
+        <div>
+          <h1 class="sec-title">3-Way Matching (المطابقة الثلاثية)</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Session Overview</h2>
+<p class="sec-p">في هذه السيشن تم شرح واحدة من أهم آليات الحوكمة في أنظمة الـ ERP وهي:</p>
+<p class="sec-strong"><strong>3-Way Matching – المطابقة الثلاثية</strong></p>
+<p class="sec-p">وهي آلية رقابية تهدف إلى:</p>
+<ul class="sec-list">
+<li>منع دفع فواتير غير مستحقة</li>
+<li>التأكد من أن ما تم طلبه = ما تم استلامه = ما سيتم دفعه</li>
+<li>الربط بين المشتريات والمخازن والحسابات</li>
+</ul>
+<p class="sec-p">تُستخدم المطابقة الثلاثية لضمان عدم حدوث:</p>
+<ul class="sec-list">
+<li>فوترة قبل الاستلام</li>
+<li>اختلاف في الكميات</li>
+<li>تلاعب مالي</li>
+<li>أخطاء تشغيلية بين الإدارات</li>
+</ul>
+<h2 class="sec-h2">Main Topics Covered</h2>
+<ul class="sec-list">
+<li>مفهوم 3-Way Matching</li>
+<li>العلاقة بين المشتريات – المخازن – الحسابات</li>
+<li>أهمية Control Policy (Received Quantities)</li>
+<li>تفعيل 3-Way Matching</li>
+<li>سيناريو عملي كامل</li>
+<li>حالات Should Be Paid (Yes / No / Exception)</li>
+<li>تأثير الاستلام الجزئي</li>
+<li>Back Order</li>
+<li>دور المحاسب</li>
+<li>تتبع PO من داخل الفاتورة</li>
+</ul>
+<h2 class="sec-h2">Detailed Explanation</h2>
+<h2 class="sec-h2">1️⃣ ما هي 3-Way Matching؟</h2>
+<p class="sec-p">هي آلية مطابقة بين ثلاث مستندات:</p>
+<div class="table-wrap"><table>
+<tr><th>الإدارة</th><th>المستند</th></tr>
+<tr><td>المشتريات</td><td>Purchase Order (PO)</td></tr>
+<tr><td>المخازن</td><td>Goods Receipt</td></tr>
+<tr><td>الحسابات</td><td>Vendor Bill</td></tr>
+</table></div>
+<p class="sec-p">الهدف:</p>
+<h2 class="sec-h2">2️⃣ لماذا يجب استخدام Received Quantities؟</h2>
+<p class="sec-p">المطابقة الثلاثية تعمل بكفاءة فقط عند:</p>
+<h4 class="sec-h4">لماذا؟</h4>
+<p class="sec-p">لأن النظام يجب أن يتحقق من:</p>
+<ul class="sec-list">
+<li>هل تم استلام البضاعة فعليًا؟</li>
+<li>هل الكمية المفوترة مطابقة للمستلم؟</li>
+</ul>
+<p class="sec-p">لو كنت تستخدم:</p>
+<p class="sec-p">فيمكن إنشاء فاتورة في أي وقت</p>
+<p class="sec-p">وبالتالي تفقد المطابقة قيمتها الرقابية.</p>
+<h2 class="sec-h2">3️⃣ تفعيل 3-Way Matching</h2>
+<h3 class="sec-h3">Step-by-Step</h3>
+<ul class="sec-list">
+<li>Purchase</li>
+<li>Configuration</li>
+<li>Settings</li>
+<li>فعّل:</li>
+<li>3-Way Matching</li>
+<li>تأكد أن المنتجات تعمل على:</li>
+<li>Control Policy = Received Quantities</li>
+</ul>
+<h2 class="sec-h2">4️⃣ السيناريو العملي الكامل</h2>
+<h3 class="sec-h3">الحالة الأساسية</h3>
+<ul class="sec-list">
+<li>PO = 5 قطع</li>
+<li>لم يتم استلام أي قطعة</li>
+<li>تم إنشاء Vendor Bill</li>
+</ul>
+<h4 class="sec-h4">ماذا يحدث؟</h4>
+<p class="sec-p">إذا أدخلت كمية 5 في الفاتورة:</p>
+<p class="sec-p">سيظهر في حقل:</p>
+<p class="sec-p">لأنك لم تستلم أي كمية.</p>
+<h2 class="sec-h2">5️⃣ سيناريو الاستلام الجزئي</h2>
+<h3 class="sec-h3">الحالة</h3>
+<ul class="sec-list">
+<li>PO = 5 قطع</li>
+<li>تم استلام 2 قطعة</li>
+<li>في الفاتورة كتبت 5</li>
+</ul>
+<h4 class="sec-h4">النتيجة</h4>
+<p class="sec-p">لأن:</p>
+<p class="sec-p">المستلم ≠ المفوتر</p>
+<h3 class="sec-h3">إذا عدّلت الفاتورة إلى 2 قطعة</h3>
+<p class="sec-p">لأن:</p>
+<p class="sec-p">المستلم = المفوتر</p>
+<h2 class="sec-h2">6️⃣ حالات Should Be Paid</h2>
+<div class="table-wrap"><table>
+<tr><th>الحالة</th><th>متى تظهر؟</th></tr>
+<tr><td>YES</td><td>الكمية المفوترة = الكمية المستلمة</td></tr>
+<tr><td>NO</td><td>لم يتم استلام أي كمية وتم إدخال كمية في الفاتورة</td></tr>
+<tr><td>EXCEPTION</td><td>الكمية المفوترة ≠ الكمية المستلمة</td></tr>
+</table></div>
+<h2 class="sec-h2">7️⃣ ماذا يحدث عند الاستلام الكامل؟</h2>
+<h3 class="sec-h3">الحالة</h3>
+<ul class="sec-list">
+<li>PO = 5</li>
+<li>تم استلام 5</li>
+<li>الفاتورة = 5</li>
+</ul>
+<h2 class="sec-h2">8️⃣ ماذا يحدث عند الاستلام صفر والفاتورة صفر؟</h2>
+<p class="sec-p">في بداية العملية:</p>
+<ul class="sec-list">
+<li>المستلم = 0</li>
+<li>المفوتر = 0</li>
+</ul>
+<p class="sec-p">لأنه لا يوجد تعارض.</p>
+<h2 class="sec-h2">9️⃣ تأثير Back Order</h2>
+<p class="sec-p">عند الاستلام الجزئي:</p>
+<ul class="sec-list">
+<li>النظام يسألك:</li>
+</ul>
+<p class="sec-p">إذا اخترت:</p>
+<p class="sec-p">سيتم:</p>
+<ul class="sec-list">
+<li>تسجيل الاستلام الحالي</li>
+<li>إنشاء حركة مخزنية للكمية المتبقية</li>
+</ul>
+<p class="sec-p">المطابقة تعتمد على الكمية المستلمة فعليًا.</p>
+<h2 class="sec-h2">🔟 ماذا يحدث تقنيًا داخل النظام؟</h2>
+<p class="sec-p">العملية تسير بهذا الترتيب:</p>
+<ul class="sec-list">
+<li>يتم الاستلام في المخازن (Inventory)</li>
+<li>يتم تحديث Received Quantity في PO</li>
+<li>يتم إنشاء Vendor Bill</li>
+<li>النظام يقارن:</li>
+<li>Invoice Quantity</li>
+<li>Received Quantity</li>
+<li>يظهر Should Be Paid بناءً على المطابقة</li>
+</ul>
+<h2 class="sec-h2">1️⃣1️⃣ سيناريو خطير (التواصل المباشر مع المحاسب)</h2>
+<p class="sec-p">مورد اتصل بالمحاسب مباشرة وطلب الدفع.</p>
+<p class="sec-p">المحاسب:</p>
+<ul class="sec-list">
+<li>يدخل Accounting</li>
+<li>ينشئ Vendor Bill</li>
+<li>يختار PO</li>
+</ul>
+<p class="sec-p">النظام سيجلب:</p>
+<ul class="sec-list">
+<li>المنتجات</li>
+<li>الكميات</li>
+<li>ويحدد حالة Should Be Paid</li>
+</ul>
+<p class="sec-p">إذا لم يتم الاستلام:</p>
+<p class="sec-p">إذا الاستلام جزئي:</p>
+<p class="sec-p">إذا مطابق:</p>
+<h2 class="sec-h2">1️⃣2️⃣ كيف يتحقق المحاسب؟</h2>
+<p class="sec-p">حتى لو لم يكن لديه صلاحية كاملة على Purchase:</p>
+<p class="sec-p">يمكنه:</p>
+<ul class="sec-list">
+<li>الدخول إلى Vendor Bill</li>
+<li>اختيار PO</li>
+<li>رؤية اللوج</li>
+<li>الضغط على رقم PO</li>
+<li>الانتقال إليه مباشرة</li>
+</ul>
+<h2 class="sec-h2">1️⃣3️⃣ العلاقة بين الإدارات الثلاثة</h2>
+<div class="table-wrap"><table>
+<tr><th>الإدارة</th><th>ماذا تفعل؟</th></tr>
+<tr><td>المشتريات</td><td>تصدر PO</td></tr>
+<tr><td>المخازن</td><td>تؤكد الاستلام</td></tr>
+<tr><td>الحسابات</td><td>تعتمد الفاتورة</td></tr>
+</table></div>
+<p class="sec-p">المطابقة الثلاثية تجبر الإدارات على:</p>
+<h2 class="sec-h2">Practical Steps</h2>
+<h3 class="sec-h3">تطبيق كامل عملي</h3>
+<ul class="sec-list">
+<li>أنشئ PO بـ 5 قطع</li>
+<li>Confirm</li>
+<li>لا تستلم شيء</li>
+<li>أنشئ Vendor Bill واكتب 5</li>
+<li>Should Be Paid = NO</li>
+<li>استلم 2 قطعة</li>
+<li>عدّل الفاتورة إلى 2</li>
+<li>Should Be Paid = YES</li>
+<li>إذا كتبت 5 مرة أخرى</li>
+<li>Should Be Paid = EXCEPTION</li>
+<li>استلم الباقي</li>
+<li>عدّل الفاتورة إلى 5</li>
+<li>Should Be Paid = YES</li>
+</ul>
+<h2 class="sec-h2">Important Notes</h2>
+<ul class="sec-list">
+<li>3-Way Matching لا تمنع إنشاء الفاتورة.</li>
+<li>لكنها تعطي Indicator رقابي.</li>
+<li>لا تعمل بكفاءة مع Ordered Quantities.</li>
+<li>تعتمد على تحديث المخازن أولًا.</li>
+<li>الحالة تتغير تلقائيًا عند تعديل الكميات.</li>
+<li>تعمل كآلية تنبيه قوية للمحاسب.</li>
+</ul>
+<h2 class="sec-h2">Summary</h2>
+<p class="sec-p">3-Way Matching هي:</p>
+<ul class="sec-list">
+<li>نظام رقابة داخلي</li>
+<li>أداة منع التلاعب</li>
+<li>وسيلة تنسيق بين الإدارات</li>
+<li>آلية تحقق قبل الدفع</li>
+</ul>
+<p class="sec-p">تعتمد على:</p>
+<ul class="sec-list">
+<li>PO</li>
+<li>Receipt</li>
+<li>Vendor Bill</li>
+</ul>
+<p class="sec-p">وتعرض ثلاث حالات:</p>
+<ul class="sec-list">
+<li>Yes</li>
+<li>No</li>
+<li>Exception</li>
+</ul>
+<h2 class="sec-h2">Key Takeaways</h2>
+<ul class="sec-list">
+<li>3-Way Matching = Purchase + Inventory + Accounting.</li>
+<li>يجب استخدام Received Quantities.</li>
+<li>النظام يقارن بين المفوتر والمستلم.</li>
+<li>Exception تعني وجود فرق.</li>
+<li>No تعني لم يتم الاستلام.</li>
+<li>Yes تعني المطابقة صحيحة.</li>
+<li>Back Order يؤثر على المطابقة.</li>
+</ul>
+<h2 class="sec-h2">Best Practices</h2>
+<ul class="sec-list">
+<li>فعل 3-Way Matching في الشركات الكبيرة.</li>
+<li>استخدم Received Quantities دائمًا معها.</li>
+<li>درّب المحاسبين على قراءة Should Be Paid.</li>
+<li>لا تعتمد على الفاتورة فقط.</li>
+<li>راقب الاستلام الجزئي بعناية.</li>
+<li>استخدمها كأداة حوكمة وليس فقط تنبيه.</li>
+</ul>
+<h2 class="sec-h2">Common Mistakes</h2>
+<ul class="sec-list">
+<li>تشغيل 3-Way Matching مع Ordered Quantities.</li>
+<li>تجاهل حالة Exception.</li>
+<li>دفع الفاتورة رغم ظهور NO.</li>
+<li>عدم مراجعة الاستلام الجزئي.</li>
+<li>السماح بإنشاء فواتير يدويًا دون ربط PO.</li>
+<li>الاعتقاد أنها تمنع الفاتورة (هي لا تمنع، فقط تنبه).</li>
+</ul>
+      </div>
+    </div>
+    <div class="section" id="sec14" style="display:none">
+      <div class="sec-header" style="border-left-color:#eab308">
+        <div class="sec-emoji">💲</div>
+        <div>
+          <h1 class="sec-title">Vendor Price List</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Vendor Price List (قوائم أسعار الموردين)</h2>
+<h2 class="sec-h2">📘 Vendor Price List (قوائم أسعار الموردين)</h2>
+<h3 class="sec-h3">Odoo Purchase Module</h3>
+<h3 class="sec-h3">ما هي Vendor Price List؟</h3>
+<p class="sec-p">هي آلية تسجيل</p>
+<p class="sec-strong"><strong>أسعار الموردين لكل منتج</strong></p>
+<p class="sec-p">داخل النظام بدل ما تشتري بشكل عشوائي كل مرة.</p>
+<p class="sec-p">الشركات الكبيرة لا تتعامل بدون:</p>
+<ul class="sec-list">
+<li>قائمة أسعار رسمية</li>
+<li>فترة صلاحية</li>
+<li>شروط كميات</li>
+<li>أحيانًا خصومات تعاقدية</li>
+</ul>
+<p class="sec-p">الفكرة ببساطة:</p>
+<p class="sec-p">وأنت تسجلها في النظام عشان تستخدمها تلقائيًا في الـ RFQ والـ PO.</p>
+<h2 class="sec-h2">أولًا: أين نجد Vendor Price List في Odoo؟</h2>
+<h4 class="sec-h4">طريقتين أساسيتين:</h4>
+<h4 class="sec-h4">1️⃣ من داخل المنتج</h4>
+<p class="sec-p">Purchase Tab → يظهر لك:</p>
+<ul class="sec-list">
+<li>الموردين</li>
+<li>الأسعار</li>
+<li>الحد الأدنى للكميات</li>
+<li>الخصومات</li>
+<li>الصلاحية</li>
+</ul>
+<h4 class="sec-h4">2️⃣ من الإعدادات</h4>
+<p class="sec-p">Purchase → Configuration → Vendor Price Lists</p>
+<h2 class="sec-h2">الحقول المهمة داخل Vendor Price List</h2>
+<div class="table-wrap"><table>
+<tr><th>الحقل</th><th>معناه</th></tr>
+<tr><td>Vendor</td><td>المورد</td></tr>
+<tr><td>Product</td><td>المنتج</td></tr>
+<tr><td>Vendor Product Name</td><td>اسم المنتج عند المورد</td></tr>
+<tr><td>Vendor Product Code</td><td>كود المنتج عند المورد</td></tr>
+<tr><td>Min Quantity</td><td>أقل كمية لتطبيق السعر</td></tr>
+<tr><td>Price</td><td>السعر</td></tr>
+<tr><td>Validity</td><td>فترة سريان السعر</td></tr>
+<tr><td>Discount</td><td>نسبة الخصم</td></tr>
+<tr><td>Delivery Lead Time</td><td>مدة التوريد</td></tr>
+</table></div>
+<h2 class="sec-h2">الفرق بين اسم المنتج الداخلي و Vendor Product Name</h2>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">أنت مسجل المنتج باسم:</p>
+<p class="sec-p">لكن المورد مسجله عنده باسم:</p>
+<p class="sec-p">لو لم تضع Vendor Product Name:</p>
+<p class="sec-p">قد يظهر الاسم بشكل مختلف في أمر الشراء.</p>
+<p class="sec-p">Vendor Product Name:</p>
+<p class="sec-p">هو مجرد حقل نصي (Text) لا ينشئ منتج جديد.</p>
+<h2 class="sec-h2">Validity (فترة الصلاحية)</h2>
+<p class="sec-p">لو حددت:</p>
+<ul class="sec-list">
+<li>من 1 فبراير</li>
+<li>إلى 14 فبراير</li>
+</ul>
+<p class="sec-p">السعر سيعمل فقط داخل هذا النطاق.</p>
+<p class="sec-p">لو أنشأت RFQ خارج الفترة:</p>
+<p class="sec-p">سيظهر السعر = 0</p>
+<h2 class="sec-h2">Discount (الخصم)</h2>
+<p class="sec-p">يمكنك تحديد نسبة خصم داخل القائمة.</p>
+<p class="sec-p">مثال:</p>
+<p class="sec-p">السعر = 50,000</p>
+<p class="sec-p">الخصم = 20%</p>
+<p class="sec-p">السعر في الـ PO = 40,000</p>
+<p class="sec-p">⚠️ يمكن تعديل الخصم يدويًا داخل أمر الشراء.</p>
+<p class="sec-p">⚠️ لا يؤثر محاسبيًا في نفس اللحظة (تأثيره يظهر لاحقًا).</p>
+<h2 class="sec-h2">أهم جزء: منطق اختيار السعر (Matching Logic)</h2>
+<p class="sec-p">وهنا الجزء الاحترافي 👇</p>
+<h2 class="sec-h2">الحالة الأولى: نفس المورد (Multiple Price Breaks)</h2>
+<p class="sec-p">لو نفس المورد لديه أكثر من شريحة أسعار:</p>
+<div class="table-wrap"><table>
+<tr><th>Min Qty</th><th>Price</th></tr>
+<tr><td>1</td><td>60,000</td></tr>
+<tr><td>10</td><td>50,000</td></tr>
+</table></div>
+<h3 class="sec-h3">كيف يعمل النظام؟</h3>
+<p class="sec-p">يقوم بـ:</p>
+<h4 class="sec-h4">مثال:</h4>
+<ul class="sec-list">
+<li>طلبت 5 قطع → السعر 60,000</li>
+<li>طلبت 10 قطع → السعر 50,000</li>
+<li>طلبت 14 قطعة → السعر 50,000</li>
+</ul>
+<p class="sec-p">النظام يطابق الكمية مع الشريحة المناسبة.</p>
+<h3 class="sec-h3">كيف نحسب الماكسيمم لكل شريحة؟</h3>
+<p class="sec-p">الحد الأقصى لأي شريحة =</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>شريحة 1 تبدأ من 1</li>
+<li>شريحة 2 تبدأ من 10</li>
+</ul>
+<p class="sec-p">إذن:</p>
+<p class="sec-p">الشريحة الأولى من 1 إلى 9</p>
+<h2 class="sec-h2">الحالة الثانية: موردين مختلفين</h2>
+<p class="sec-p">هنا المنطق يختلف تمامًا 👇</p>
+<h3 class="sec-h3">القاعدة الأساسية:</h3>
+<p class="sec-p">بل يعتمد على الترتيب (Priority)</p>
+<h3 class="sec-h3">كيف يختار؟</h3>
+<h4 class="sec-h4">الحالة A: نفس شروط الكمية</h4>
+<p class="sec-p">لو عندك:</p>
+<ul class="sec-list">
+<li>المورد A يبدأ من 1 قطعة</li>
+<li>المورد B يبدأ من 1 قطعة</li>
+</ul>
+<p class="sec-p">النظام يختار:</p>
+<p class="sec-p">حتى لو كان أغلى.</p>
+<h4 class="sec-h4">الحالة B: المورد الأول لا يحقق شرط الكمية</h4>
+<p class="sec-p">مثال:</p>
+<div class="table-wrap"><table>
+<tr><th>Vendor</th><th>Min Qty</th></tr>
+<tr><td>IKEA</td><td>30</td></tr>
+<tr><td>العربي</td><td>10</td></tr>
+<tr><td>النور</td><td>1</td></tr>
+</table></div>
+<p class="sec-p">طلبت 1 قطعة.</p>
+<p class="sec-p">النظام:</p>
+<ul class="sec-list">
+<li>يتخطى IKEA (لأن الحد الأدنى 30)</li>
+<li>يتخطى العربي (لأن الحد الأدنى 10)</li>
+<li>يختار النور (لأنه يبدأ من 1)</li>
+</ul>
+<p class="sec-p">⚠️ لا ينظر للسعر هنا، فقط للكمية والـ Priority.</p>
+<h2 class="sec-h2">خلاصة منطق الاختيار</h2>
+<h4 class="sec-h4">🟢 نفس المورد:</h4>
+<ul class="sec-list">
+<li>Matching Quantity</li>
+<li>يختار أفضل سعر مناسب للكمية</li>
+</ul>
+<h4 class="sec-h4">🔵 موردين مختلفين:</h4>
+<ul class="sec-list">
+<li>يعتمد على الترتيب</li>
+<li>يتحقق من شرط الكمية</li>
+<li>لا يقارن السعر بين الموردين</li>
+</ul>
+<h2 class="sec-h2">Make To Order (MTO) وعلاقته بالـ Vendor Price List</h2>
+<h3 class="sec-h3">ما هو MTO؟</h3>
+<p class="sec-p">يستخدم في:</p>
+<ul class="sec-list">
+<li>المنتجات الغالية</li>
+<li>المنتجات غير المخزنة</li>
+<li>الأجهزة الخاصة</li>
+</ul>
+<h3 class="sec-h3">خطوات التفعيل</h3>
+<ul class="sec-list">
+<li>Inventory Settings → تفعيل MTO</li>
+<li>فتح المنتج</li>
+<li>Inventory Tab</li>
+<li>تفعيل:</li>
+<li>MTO Route</li>
+<li>Buy Route</li>
+<li>وضع مورد في Vendor Price List</li>
+</ul>
+<p class="sec-p">⚠️ وجود مورد إلزامي</p>
+<p class="sec-p">لأن PO لا يمكن إنشاؤه بدون Vendor.</p>
+<h2 class="sec-h2">ماذا يحدث عند بيع منتج MTO؟</h2>
+<ul class="sec-list">
+<li>تنشئ Sales Order</li>
+<li>Confirm</li>
+<li>النظام ينشئ RFQ تلقائيًا</li>
+<li>يختار المورد حسب Vendor Price List Logic</li>
+</ul>
+<h2 class="sec-h2">مثال شامل</h2>
+<h3 class="sec-h3">نفس المورد</h3>
+<div class="table-wrap"><table>
+<tr><th>Min Qty</th><th>Price</th></tr>
+<tr><td>1</td><td>50,000</td></tr>
+<tr><td>10</td><td>45,000</td></tr>
+<tr><td>20</td><td>40,000</td></tr>
+</table></div>
+<h4 class="sec-h4">النتائج:</h4>
+<ul class="sec-list">
+<li>5 قطع → 50,000</li>
+<li>15 قطعة → 45,000</li>
+<li>25 قطعة → 40,000</li>
+</ul>
+<h3 class="sec-h3">موردين مختلفين</h3>
+<div class="table-wrap"><table>
+<tr><th>Vendor</th><th>Min Qty</th><th>Price</th></tr>
+<tr><td>العربي</td><td>1</td><td>50,000</td></tr>
+<tr><td>النور</td><td>1</td><td>30,000</td></tr>
+</table></div>
+<p class="sec-p">النظام سيختار:</p>
+<p class="sec-p">حتى لو النور أرخص.</p>
+<h2 class="sec-h2">أسئلة امتحان متوقعة</h2>
+<ul class="sec-list">
+<li>إذا كان لديك موردين بنفس Min Qty، من يتم اختياره؟</li>
+<li>إذا كان المورد الأول Min Qty = 20 وأنت طلبت 5؟</li>
+<li>ما الفرق بين Vendor Product Name و Product Name؟</li>
+<li>هل يمكن تغيير الخصم أثناء PO؟</li>
+<li>هل النظام يقارن السعر بين الموردين المختلفين؟</li>
+</ul>
+<h2 class="sec-h2">أهم النقاط التي يجب حفظها</h2>
+<ul class="sec-list">
+<li>Vendor Price List تُنشأ تلقائيًا عند أول شراء.</li>
+<li>يمكن إنشاؤها يدويًا.</li>
+<li>Validity تؤثر على السعر.</li>
+<li>Discount يُحسب تلقائيًا.</li>
+<li>نفس المورد → Quantity Matching.</li>
+<li>موردين مختلفين → Priority Matching.</li>
+<li>MTO يحتاج Vendor.</li>
+<li>لا يمكن إنشاء PO بدون Vendor.</li>
+<li>Drag & Drop يحدد أولوية المورد.</li>
+</ul>
+<h2 class="sec-h2">أخطاء شائعة</h2>
+<p class="sec-p">❌ الاعتقاد أن النظام يختار أرخص مورد دائمًا</p>
+<p class="sec-p">❌ نسيان Validity فيظهر السعر صفر</p>
+<p class="sec-p">❌ عدم وضع Vendor في منتج MTO</p>
+<p class="sec-p">❌ الاعتقاد أن الخصم يؤثر فورًا محاسبيًا</p>
+<p class="sec-p">❌ الخلط بين ترتيب المورد والسعر</p>
+<h2 class="sec-h2">الخلاصة</h2>
+<p class="sec-p">Vendor Price List ليست مجرد تسجيل سعر.</p>
+<p class="sec-p">هي:</p>
+<ul class="sec-list">
+<li>نظام تسعير</li>
+<li>نظام أولويات</li>
+<li>نظام شروط كميات</li>
+<li>نظام صلاحيات زمنية</li>
+<li>نظام يدعم MTO</li>
+<li>من أهم أجزاء احتراف المشتريات</li>
+</ul>
+<p class="sec-p">لو فهمتها صح</p>
+<p class="sec-p">هتفهم 70% من منطق الشراء في Odoo.</p>
+      </div>
+    </div>
+    <div class="section" id="sec15" style="display:none">
+      <div class="sec-header" style="border-left-color:#22c55e">
+        <div class="sec-emoji">📦</div>
+        <div>
+          <h1 class="sec-title">Group RFQ (تجميع طلبات عروض الأسعار)</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Group RFQ (تجميع طلبات عروض الأسعار)</h2>
+<h2 class="sec-h2">📦 Group RFQ (تجميع طلبات عروض الأسعار)</h2>
+<h3 class="sec-h3">في موديول المشتريات – Odoo</h3>
+<h3 class="sec-h3">ما هي ميزة Group RFQ؟</h3>
+<p class="sec-p">ميزة</p>
+<p class="sec-strong"><strong>Group RFQ</strong></p>
+<p class="sec-p">هي خاصية في المشتريات تسمح لك بـ:</p>
+<p class="sec-p">الميزة دي مهمة جدًا عند استخدام:</p>
+<ul class="sec-list">
+<li>✅ Make To Order (MTO)</li>
+<li>✅ الشراء حسب الطلب</li>
+<li>✅ نفس المورد</li>
+<li>✅ تفاوض جماعي بدل أوردرات متفرقة</li>
+</ul>
+<h2 class="sec-h2">أولًا: السيناريو الطبيعي بدون Group RFQ</h2>
+<p class="sec-p">عند تفعيل:</p>
+<ul class="sec-list">
+<li>Route = MTO</li>
+<li>Route = Buy</li>
+<li>وجود Vendor على المنتج</li>
+</ul>
+<p class="sec-p">كل Sales Order يتم تأكيده ➜</p>
+<p class="sec-p">النظام ينشئ RFQ منفصل.</p>
+<p class="sec-p">مثال:</p>
+<div class="table-wrap"><table>
+<tr><th>Sales Order</th><th>RFQ الناتج</th></tr>
+<tr><td>SO 14</td><td>RFQ 59</td></tr>
+<tr><td>SO 15</td><td>RFQ 60</td></tr>
+</table></div>
+<p class="sec-p">حتى لو:</p>
+<ul class="sec-list">
+<li>نفس المنتج</li>
+<li>نفس المورد</li>
+</ul>
+<p class="sec-p">سيظل النظام ينشئ RFQ جديد لكل عملية.</p>
+<h2 class="sec-h2">لماذا هذا قد يكون غير عملي؟</h2>
+<p class="sec-p">تخيل عندك:</p>
+<ul class="sec-list">
+<li>20 عميل طلبوا نفس المنتج</li>
+<li>من نفس المورد</li>
+</ul>
+<p class="sec-p">النظام سيعمل:</p>
+<ul class="sec-list">
+<li>20 RFQ</li>
+</ul>
+<p class="sec-p">بدل:</p>
+<ul class="sec-list">
+<li>RFQ واحد فيه الكمية مجمعة</li>
+</ul>
+<p class="sec-p">وهنا تأتي أهمية Group RFQ.</p>
+<h2 class="sec-h2">أين نجد إعداد Group RFQ؟</h2>
+<p class="sec-p">تذهب إلى:</p>
+<p class="sec-p">Purchase → Vendors</p>
+<p class="sec-p">افتح المورد</p>
+<p class="sec-p">تبويب:</p>
+<p class="sec-strong"><strong>Sales & Purchases</strong></p>
+<p class="sec-p">ستجد خيار:</p>
+<h2 class="sec-h2">خيارات Group RFQ</h2>
+<div class="table-wrap"><table>
+<tr><th>الخيار</th><th>ماذا يفعل؟</th></tr>
+<tr><td>On Order</td><td>كل Sales Order يعمل RFQ منفصل</td></tr>
+<tr><td>Daily</td><td>يجمع الطلبات يوميًا</td></tr>
+<tr><td>Weekly</td><td>يجمع الطلبات أسبوعيًا</td></tr>
+<tr><td>Always</td><td>يجمع تلقائيًا في نفس RFQ طالما مفتوح</td></tr>
+</table></div>
+<h2 class="sec-h2">أهم نقطة لفهم الميزة</h2>
+<p class="sec-p">الميزة تعمل على:</p>
+<p class="sec-p">❗ ليست على مستوى المنتج</p>
+<p class="sec-p">يعني يمكن:</p>
+<ul class="sec-list">
+<li>تجمع تلفزيون + موبايل</li>
+<li>طالما من نفس المورد</li>
+</ul>
+<h2 class="sec-h2">كيف تعمل عمليًا؟</h2>
+<h3 class="sec-h3">الحالة: Always</h3>
+<p class="sec-p">1️⃣ تنشئ Sales Order</p>
+<p class="sec-p">2️⃣ Confirm</p>
+<p class="sec-p">3️⃣ النظام ينشئ RFQ (مثلاً رقم 61)</p>
+<p class="sec-p">4️⃣ تنشئ Sales Order آخر</p>
+<p class="sec-p">5️⃣ Confirm</p>
+<p class="sec-p">النظام:</p>
+<ul class="sec-list">
+<li>لا ينشئ RFQ جديد</li>
+<li>يضيف الكمية إلى RFQ 61</li>
+</ul>
+<h4 class="sec-h4">متى يتوقف التجميع؟</h4>
+<p class="sec-p">عندما:</p>
+<p class="sec-p">بعدها أي Sales Order جديد ➜</p>
+<p class="sec-p">سيتم إنشاء RFQ جديد.</p>
+<h2 class="sec-h2">مثال عملي واضح</h2>
+<h3 class="sec-h3">Vendor = العربي</h3>
+<p class="sec-p">SO 1 → 1 قطعة</p>
+<p class="sec-p">SO 2 → 1 قطعة</p>
+<p class="sec-p">SO 3 → 1 قطعة</p>
+<p class="sec-p">لو Group RFQ = Always</p>
+<p class="sec-p">النتيجة:</p>
+<p class="sec-p">RFQ واحد فيه:</p>
+<p class="sec-p">3 قطع</p>
+<h2 class="sec-h2">تشبيه بسيط</h2>
+<p class="sec-p">مثل Amazon:</p>
+<p class="sec-p">طالما لم تؤكد الطلب ➜</p>
+<p class="sec-p">كل المنتجات في نفس Cart</p>
+<p class="sec-p">بمجرد Confirm ➜</p>
+<p class="sec-p">أي إضافة جديدة تصبح Order جديد.</p>
+<h2 class="sec-h2">الفرق بين On Order و Always</h2>
+<h3 class="sec-h3">On Order (الوضع الافتراضي)</h3>
+<p class="sec-p">كل Sales Order = RFQ منفصل</p>
+<h3 class="sec-h3">Always</h3>
+<p class="sec-p">يجمع كل الطلبات في RFQ واحد طالما:</p>
+<ul class="sec-list">
+<li>نفس المورد</li>
+<li>RFQ مازال Draft</li>
+</ul>
+<h2 class="sec-h2">ماذا عن Daily و Weekly؟</h2>
+<h3 class="sec-h3">Daily</h3>
+<p class="sec-p">يجمع الطلبات في نهاية اليوم.</p>
+<h3 class="sec-h3">Weekly</h3>
+<p class="sec-p">يجمع الطلبات في يوم معين من الأسبوع.</p>
+<p class="sec-p">مفيدة في الشركات التي:</p>
+<ul class="sec-list">
+<li>تعمل جدول شراء أسبوعي</li>
+<li>تتفاوض مرة واحدة أسبوعيًا</li>
+</ul>
+<h2 class="sec-h2">العلاقة بين MTO و Group RFQ</h2>
+<h4 class="sec-h4">MTO</h4>
+<p class="sec-p">ينشئ RFQ تلقائي لكل Sales Order.</p>
+<h4 class="sec-h4">Group RFQ</h4>
+<p class="sec-p">يمنع تضخم عدد RFQ ويجمعهم في واحد.</p>
+<h2 class="sec-h2">شرط مهم جدًا</h2>
+<p class="sec-p">يجب وجود Vendor على المنتج.</p>
+<p class="sec-p">لو لم يوجد Vendor:</p>
+<p class="sec-p">سيظهر:</p>
+<h2 class="sec-h2">الفرق بين Validation Error و Technical Error</h2>
+<div class="table-wrap"><table>
+<tr><th>النوع</th><th>السبب</th><th>من يحله؟</th></tr>
+<tr><td>Validation Error</td><td>إعداد ناقص</td><td>المستخدم</td></tr>
+<tr><td>Technical Error</td><td>خطأ برمجي</td><td>Developer</td></tr>
+</table></div>
+<h2 class="sec-h2">هل يشترط نفس المنتج؟</h2>
+<p class="sec-p">❌ لا</p>
+<p class="sec-p">الشرط هو:</p>
+<p class="sec-p">يمكن أن تجمع:</p>
+<ul class="sec-list">
+<li>تلفزيون</li>
+<li>موبايل</li>
+<li>شاشة</li>
+</ul>
+<p class="sec-p">طالما المورد واحد.</p>
+<h2 class="sec-h2">متى تستخدم Group RFQ؟</h2>
+<p class="sec-p">✅ شركات تشتري يوميًا من نفس المورد</p>
+<p class="sec-p">✅ تريد تقليل عدد RFQ</p>
+<p class="sec-p">✅ تعمل MTO بكثرة</p>
+<p class="sec-p">✅ تريد تفاوضًا على كمية إجمالية</p>
+<h2 class="sec-h2">متى لا تستخدمها؟</h2>
+<p class="sec-p">❌ إذا كان كل Sales Order يحتاج معالجة منفصلة</p>
+<p class="sec-p">❌ إذا كان لكل عميل اتفاقية شراء مستقلة</p>
+<p class="sec-p">❌ إذا كانت هناك شروط مختلفة لكل طلب</p>
+<h2 class="sec-h2">خلاصة منطق العمل</h2>
+<div class="table-wrap"><table>
+<tr><th>الحالة</th><th>النتيجة</th></tr>
+<tr><td>MTO بدون Group RFQ</td><td>RFQ لكل Sales Order</td></tr>
+<tr><td>MTO + Group RFQ Always</td><td>RFQ واحد مجمع</td></tr>
+<tr><td>Confirm RFQ</td><td>يبدأ RFQ جديد</td></tr>
+<tr><td>مورد مختلف</td><td>RFQ مختلف</td></tr>
+</table></div>
+<h2 class="sec-h2">أهم النقاط التي يجب حفظها</h2>
+<ul class="sec-list">
+<li>تعمل على Vendor Level.</li>
+<li>تجمع طالما RFQ في Draft.</li>
+<li>لا تشترط نفس المنتج.</li>
+<li>مفيدة جدًا مع MTO.</li>
+<li>Confirm يوقف التجميع.</li>
+<li>Daily و Weekly للتجميع المجدول.</li>
+</ul>
+<h2 class="sec-h2">سؤال امتحاني متوقع</h2>
+<p class="sec-p">إذا كان Group RFQ = Always</p>
+<p class="sec-p">وتم إنشاء 3 Sales Orders</p>
+<p class="sec-p">والـ RFQ مازال Draft</p>
+<p class="sec-p">كم RFQ سيتم إنشاؤه؟</p>
+<p class="sec-p">الإجابة:</p>
+<h2 class="sec-h2">خلاصة الجلسة</h2>
+<p class="sec-p">Group RFQ =</p>
+<p class="sec-p">أداة تنظيم</p>
+<p class="sec-p">أداة تقليل أوردرات</p>
+<p class="sec-p">أداة تحسين تفاوض</p>
+<p class="sec-p">أداة مهمة جدًا مع MTO</p>
+<p class="sec-p">لو فهمتها صح</p>
+<p class="sec-p">هتتحكم في تدفق الشراء بدل ما النظام يتحكم فيك.</p>
+      </div>
+    </div>
+    <div class="section" id="sec16" style="display:none">
+      <div class="sec-header" style="border-left-color:#fb923c">
+        <div class="sec-emoji">🛒</div>
+        <div>
+          <h1 class="sec-title">Purchase Catalog – Suggest Feature</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Purchase Catalog – Suggest Feature (Odoo 19)</h2>
+<h2 class="sec-h2">🛒 Purchase Catalog – Suggest Feature (Odoo 19)</h2>
+<p class="sec-p">ميزة</p>
+<p class="sec-strong"><strong>Suggest</strong></p>
+<p class="sec-p">في كتالوج المشتريات من أقوى الإضافات في الإصدار 19، لأنها تنقل المشتريات من قرار عشوائي إلى قرار مبني على بيانات فعلية.</p>
+<p class="sec-p">الفكرة ببساطة:</p>
+<p class="sec-p">لكن التنفيذ فيه تفاصيل مهمة جدًا 👇</p>
+<h2 class="sec-h2">أولًا: الفكرة الأساسية</h2>
+<p class="sec-p">أنت عندك منتج:</p>
+<ul class="sec-list">
+<li>بتبيع منه عدد معين شهريًا</li>
+<li>عندك منه كمية في المخزن</li>
+<li>وعايز تعرف: أشتري كام عشان يكفيني فترة معينة؟</li>
+</ul>
+<p class="sec-p">النظام يحسبها لك تلقائيًا.</p>
+<h2 class="sec-h2">شرط أساسي قبل ما تبدأ</h2>
+<p class="sec-p">لازم المنتج يكون:</p>
+<ul class="sec-list">
+<li>✅ Storable Product</li>
+<li>✅ Track Inventory</li>
+</ul>
+<p class="sec-p">لأن الحسابات تعتمد على:</p>
+<ul class="sec-list">
+<li>On Hand</li>
+<li>Forecasted</li>
+</ul>
+<p class="sec-p">والاتنين لا يعملوا إلا مع المنتجات المخزنية.</p>
+<h2 class="sec-h2">📊 كيف يحسب النظام Monthly Demand؟</h2>
+<p class="sec-p">النظام ينظر إلى:</p>
+<p class="sec-p">لو في شهر فبراير:</p>
+<ul class="sec-list">
+<li>بعت 2 قطعة → Monthly Demand = 2</li>
+<li>بعت 4 قطع → Monthly Demand = 4</li>
+<li>بعت 6 قطع → Monthly Demand = 6</li>
+</ul>
+<p class="sec-p">كل بيع جديد يحدث → النظام يعمل Update تلقائي.</p>
+<h2 class="sec-h2">الفرق بين On Hand و Forecasted</h2>
+<div class="table-wrap"><table>
+<tr><th>العنصر</th><th>يستخدم في ماذا؟</th></tr>
+<tr><td>On Hand</td><td>لحساب الكمية الفعلية المتاحة</td></tr>
+<tr><td>Forecasted</td><td>لتحديد الطلب المتوقع</td></tr>
+</table></div>
+<p class="sec-p">النظام يحسب:</p>
+<ul class="sec-list">
+<li>الطلب المتوقع بناءً على Forecast</li>
+<li>يقارن بالمتاح فعليًا On Hand</li>
+</ul>
+<h2 class="sec-h2">🧮 المعادلة الأساسية للاقتراح</h2>
+<p class="sec-p">المعادلة تقريبًا تكون:</p>
+<h2 class="sec-h2">مثال عملي واضح</h2>
+<h3 class="sec-h3">الحالة:</h3>
+<ul class="sec-list">
+<li>بعت 4 قطع هذا الشهر</li>
+<li>Monthly Demand = 4</li>
+<li>On Hand = 6 قطع</li>
+<li>تريد تغطية 60 يوم</li>
+</ul>
+<h4 class="sec-h4">الحساب:</h4>
+<p class="sec-p">4 قطع شهريًا</p>
+<p class="sec-p">60 يوم = شهرين</p>
+<p class="sec-p">إذن تحتاج 8 قطع</p>
+<p class="sec-p">معك 6</p>
+<p class="sec-p">إذن يقترح عليك شراء 2</p>
+<h2 class="sec-h2">ماذا لو لم يقترح النظام شيئًا؟</h2>
+<p class="sec-p">لأن المخزون الحالي يكفي الفترة المطلوبة.</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>تبيع 2 شهريًا</li>
+<li>عندك 10 قطع</li>
+<li>طلبت تغطية 60 يوم</li>
+</ul>
+<p class="sec-p">تحتاج 4 فقط</p>
+<p class="sec-p">عندك 10</p>
+<p class="sec-p">إذن لا يقترح شراء.</p>
+<h2 class="sec-h2">🧠 فهم النقطة الذكية جدًا</h2>
+<p class="sec-p">النظام يحسب Monthly Demand بناءً على الشهر الحالي.</p>
+<p class="sec-p">لو اليوم 17 فبراير:</p>
+<ul class="sec-list">
+<li>بعت 2 فقط</li>
+<li>إذن النظام يرى أن طلبك الشهري = 2</li>
+</ul>
+<p class="sec-p">لو بعت غدًا 2 آخرين</p>
+<p class="sec-p">يصبح الطلب الشهري = 4</p>
+<p class="sec-p">يتحدث تلقائيًا.</p>
+<h2 class="sec-h2">🏭 لماذا هذه الميزة قوية جدًا في الشركات؟</h2>
+<p class="sec-p">لأنها تساعد في:</p>
+<ul class="sec-list">
+<li>التخطيط الموسمي</li>
+<li>الاستعداد للعروض</li>
+<li>منع نفاد المخزون</li>
+<li>تقليل التكدس</li>
+</ul>
+<h2 class="sec-h2">🎯 Factor (%) – أهم نقطة احترافية</h2>
+<p class="sec-p">يمكنك إدخال Factor مثل:</p>
+<ul class="sec-list">
+<li>100% → عادي</li>
+<li>150% → زيادة 50%</li>
+<li>200% → تضاعف الكمية</li>
+</ul>
+<p class="sec-p">مفيد جدًا في:</p>
+<ul class="sec-list">
+<li>المواسم</li>
+<li>رمضان</li>
+<li>الجمعة البيضاء</li>
+<li>خطط توسع</li>
+</ul>
+<h3 class="sec-h3">مثال على 150%</h3>
+<p class="sec-p">لو النظام حسب أنك تحتاج 4 قطع</p>
+<p class="sec-p">150% تعني:</p>
+<p class="sec-p">4 × 1.5 = 6 قطع</p>
+<p class="sec-p">ثم يطرح المتاح من المخزون.</p>
+<h2 class="sec-h2">⏳ Based On Period</h2>
+<p class="sec-p">يمكنك تحديد:</p>
+<ul class="sec-list">
+<li>Last 30 Days</li>
+<li>Last 12 Months</li>
+<li>فترة معينة</li>
+</ul>
+<p class="sec-p">النظام يحسب المتوسط بناءً على اختيارك.</p>
+<h2 class="sec-h2">مثال متقدم</h2>
+<ul class="sec-list">
+<li>Monthly Demand = 2</li>
+<li>تريد تغطية 180 يوم (6 شهور)</li>
+<li>Factor = 150%</li>
+<li>On Hand = 8</li>
+</ul>
+<p class="sec-p">الحساب:</p>
+<p class="sec-p">2 ÷ 30 × 180 × 1.5 = 18</p>
+<p class="sec-p">18 - 8 = 10</p>
+<p class="sec-p">يقترح شراء 10</p>
+<h2 class="sec-h2">ماذا يحدث لو زادت المبيعات فجأة؟</h2>
+<p class="sec-p">لو بعت أكثر خلال نفس الشهر:</p>
+<ul class="sec-list">
+<li>Monthly Demand يزيد</li>
+<li>الاقتراح يزيد تلقائيًا</li>
+<li>التغطية تقل</li>
+</ul>
+<p class="sec-p">النظام يتحدث لحظيًا.</p>
+<h2 class="sec-h2">🏗 الفرق بين موظف إدخال بيانات و Business Analyst</h2>
+<p class="sec-p">موظف إدخال البيانات:</p>
+<ul class="sec-list">
+<li>ينفذ فقط</li>
+</ul>
+<p class="sec-p">Business Analyst:</p>
+<ul class="sec-list">
+<li>يفهم المخزون</li>
+<li>يفهم المبيعات</li>
+<li>يخطط للتغطية</li>
+<li>يضبط Factor حسب الموسم</li>
+</ul>
+<p class="sec-p">هذه الميزة صممت للنوع الثاني.</p>
+<h2 class="sec-h2">⚙ لماذا المخازن أهم من الحسابات هنا؟</h2>
+<p class="sec-p">لأن الحسابات في أودو تعتمد على:</p>
+<ul class="sec-list">
+<li>حركة المخزون</li>
+<li>الاستلام</li>
+<li>التسليم</li>
+</ul>
+<p class="sec-p">لو المخازن غير مضبوطة</p>
+<p class="sec-p">الحسابات ستظهر أخطاء.</p>
+<h2 class="sec-h2">ملخص سريع جدًا</h2>
+<div class="table-wrap"><table>
+<tr><th>العنصر</th><th>الفكرة</th></tr>
+<tr><td>Monthly Demand</td><td>يحسب من المبيعات المؤكدة</td></tr>
+<tr><td>On Hand</td><td>الكمية المتاحة فعليًا</td></tr>
+<tr><td>Replenish For</td><td>عدد الأيام المطلوبة</td></tr>
+<tr><td>Factor</td><td>نسبة زيادة احتياطية</td></tr>
+<tr><td>Suggest</td><td>ناتج المعادلة</td></tr>
+</table></div>
+<h2 class="sec-h2">⚠ نقاط لازم تتمرن عليها</h2>
+<ul class="sec-list">
+<li>تغيير الأيام</li>
+<li>تغيير Factor</li>
+<li>البيع خلال نفس الشهر</li>
+<li>مراقبة التحديث الفوري</li>
+<li>مقارنة Forecast و On Hand</li>
+</ul>
+<p class="sec-p">الميزة هذه تحتاج تدريب عملي،</p>
+<p class="sec-p">وليست حفظ نظري.</p>
+<h2 class="sec-h2">الخلاصة</h2>
+<p class="sec-p">Suggest Feature في Purchase Catalog:</p>
+<ul class="sec-list">
+<li>تحسب استهلاكك</li>
+<li>تتوقع احتياجك</li>
+<li>تقترح كمية شراء</li>
+<li>قابلة للتعديل حسب خطتك</li>
+</ul>
+<p class="sec-p">هي أداة تخطيط،</p>
+<p class="sec-p">وليست مجرد زر اقتراح.</p>
+      </div>
+    </div>
+    <div class="section" id="sec17" style="display:none">
+      <div class="sec-header" style="border-left-color:#f43f5e">
+        <div class="sec-emoji">📨</div>
+        <div>
+          <h1 class="sec-title">Acknowledge Feature في أودو 19</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">Acknowledge Feature في أودو 19</h2>
+<h2 class="sec-h2">✅ Acknowledge Feature في أودو 19</h2>
+<p class="sec-p">ميزة جديدة في مديول المشتريات (Purchase)</p>
+<h3 class="sec-h3">🎯 ما هي فكرة Acknowledge؟</h3>
+<p class="sec-p">ميزة</p>
+<p class="sec-strong"><strong>Acknowledge</strong></p>
+<p class="sec-p">تعني:</p>
+<p class="sec-p">هي خطوة تأكيد بعد إرسال الـ PO للمورد.</p>
+<h2 class="sec-h2">أولًا: نفهم دورة الشراء صح</h2>
+<h3 class="sec-h3">المراحل الطبيعية:</h3>
+<ul class="sec-list">
+<li>إنشاء</li>
+</ul>
+<p class="sec-strong"><strong>RFQ</strong></p>
+<ul class="sec-list">
+<li>(Request for Quotation)</li>
+<li>التفاوض مع المورد</li>
+<li>الاتفاق على:</li>
+<li>السعر</li>
+<li>الكمية</li>
+<li>تاريخ التسليم</li>
+<li>تحويل RFQ إلى</li>
+</ul>
+<p class="sec-strong"><strong>Purchase Order</strong></p>
+<ul class="sec-list">
+<li>إرسال PO للمورد</li>
+<li>تأكيد المورد أنه استلم الطلب ✅ (هنا تأتي Acknowledge)</li>
+</ul>
+<h2 class="sec-h2">🧠 لخبطة حصلت عند بعض الناس</h2>
+<p class="sec-p">سؤال متكرر:</p>
+<p class="sec-p">الإجابة: الاثنين صح حسب سياسة الشركة.</p>
+<h4 class="sec-h4">سيناريو 1:</h4>
+<ul class="sec-list">
+<li>تكلم المورد أولًا</li>
+<li>اتفق شفهيًا</li>
+<li>تدخل تعمل RFQ و PO مرة واحدة</li>
+</ul>
+<h4 class="sec-h4">سيناريو 2:</h4>
+<ul class="sec-list">
+<li>تعمل RFQ على النظام</li>
+<li>تبعته لعدة موردين</li>
+<li>تستقبل عروض</li>
+<li>تختار الأفضل</li>
+<li>Confirm</li>
+</ul>
+<h2 class="sec-h2">🏛 في المشاريع الحكومية</h2>
+<p class="sec-p">الموضوع رسمي أكثر:</p>
+<ul class="sec-list">
+<li>لجنة فتح عروض</li>
+<li>لجنة فحص عروض</li>
+<li>مناقصات</li>
+<li>منصات رسمية مثل "اعتماد"</li>
+</ul>
+<p class="sec-p">هنا RFQ ضروري كتوثيق رسمي.</p>
+<h2 class="sec-h2">✉ ماذا يحدث بعد Confirm؟</h2>
+<p class="sec-p">بعد ما تضغط</p>
+<p class="sec-strong"><strong>Confirm</strong></p>
+<p class="sec-p">يتحول RFQ إلى Purchase Order</p>
+<p class="sec-p">وفي أودو 19 يظهر زر جديد:</p>
+<h2 class="sec-h2">🎯 ماذا يفعل زر Acknowledge؟</h2>
+<p class="sec-p">هو بمثابة:</p>
+<p class="sec-p">يعني:</p>
+<ul class="sec-list">
+<li>أرسلت PO بالإيميل</li>
+<li>كلمت المورد</li>
+<li>تأكدت أنه استلمه</li>
+</ul>
+<p class="sec-p">ثم تضغط Acknowledge لتوثيق ذلك داخل النظام.</p>
+<h2 class="sec-h2">📩 لماذا هذه الميزة مهمة؟</h2>
+<p class="sec-p">لأن في الواقع:</p>
+<ul class="sec-list">
+<li>أحيانًا الإيميل يذهب Spam</li>
+<li>أحيانًا المورد لا يفتح الرسالة</li>
+<li>أحيانًا يقول "ماوصلنيش"</li>
+</ul>
+<p class="sec-p">الميزة تجعل العملية موثقة.</p>
+<h2 class="sec-h2">🧾 هل لازم المورد يرد في Log Note؟</h2>
+<p class="sec-p">❌ لا</p>
+<p class="sec-p">المورد ممكن:</p>
+<ul class="sec-list">
+<li>يرد عبر الإيميل</li>
+<li>يرد تليفون</li>
+<li>يرد واتساب</li>
+<li>يرد رسميًا</li>
+</ul>
+<p class="sec-p">المهم أنك تأكدت أن PO وصل.</p>
+<h2 class="sec-h2">🔄 ماذا لو المورد اعتذر بعد التسجيل؟</h2>
+<p class="sec-p">عادي جدًا.</p>
+<p class="sec-p">يمكنك:</p>
+<ul class="sec-list">
+<li>Cancel PO</li>
+<li>اختيار مورد آخر</li>
+<li>عمل RFQ جديد</li>
+</ul>
+<p class="sec-p">تسجيل العملية على النظام لا يمنع التعديل.</p>
+<h2 class="sec-h2">💡 الفرق بين RFQ و PO في هذا السياق</h2>
+<div class="table-wrap"><table>
+<tr><th>RFQ</th><th>PO</th></tr>
+<tr><td>مرحلة تفاوض</td><td>التزام رسمي</td></tr>
+<tr><td>قد لا يحتوي سعر</td><td>يحتوي السعر النهائي</td></tr>
+<tr><td>لا يظهر Acknowledge</td><td>يظهر Acknowledge</td></tr>
+</table></div>
+<h2 class="sec-h2">🧠 مثال بسيط من الحياة اليومية</h2>
+<p class="sec-p">زي لما تبعت إيميل لزميلك في المكتب</p>
+<p class="sec-p">وتقول له:</p>
+<p class="sec-p">هو يرد: آه وصل.</p>
+<p class="sec-p">أنت فقط توثق أنك تأكدت.</p>
+<h2 class="sec-h2">⚙ أهم ميزات المشتريات في 19</h2>
+<p class="sec-p">حسب الشرح:</p>
+<ul class="sec-list">
+<li>⭐ Suggest (الاقتراح الذكي)</li>
+<li>⭐ Group RFQ (تجميع طلبات)</li>
+<li>⭐ Acknowledge (تأكيد الاستلام)</li>
+</ul>
+<h2 class="sec-h2">🎯 متى تستخدم Acknowledge؟</h2>
+<ul class="sec-list">
+<li>في الشركات التي تحتاج توثيق رسمي</li>
+<li>عند وجود SLA مع المورد</li>
+<li>في المشتريات الكبيرة</li>
+<li>عند وجود إدارة تراجع العمليات</li>
+</ul>
+<h2 class="sec-h2">❗ متى لا تكون مهمة جدًا؟</h2>
+<ul class="sec-list">
+<li>الشركات الصغيرة</li>
+<li>العلاقات المباشرة</li>
+<li>الشراء السريع اليومي</li>
+</ul>
+<p class="sec-p">لكن يظل استخدامها أفضل توثيقيًا.</p>
+<h2 class="sec-h2">📌 الخلاصة</h2>
+<p class="sec-p">ميزة Acknowledge:</p>
+<ul class="sec-list">
+<li>لا تغير منطق الشراء</li>
+<li>لا تؤثر محاسبيًا</li>
+<li>لا تؤثر مخزنيًا</li>
+<li>لكنها تضيف طبقة توثيق مهمة جدًا</li>
+</ul>
+<p class="sec-p">هي خطوة تنظيمية وإدارية وليست تشغيلية.</p>
+<h2 class="sec-h2">🧠 سؤال مقابلة محتمل</h2>
+<p class="sec-p">ما الفرق بين Confirm PO و Acknowledge؟</p>
+<p class="sec-p">الإجابة:</p>
+<p class="sec-p">Confirm = التزام رسمي بالشراء</p>
+<p class="sec-p">Acknowledge = توثيق أن المورد استلم أمر الشراء</p>
+      </div>
+    </div>
+    <div class="section" id="sec18" style="display:none">
+      <div class="sec-header" style="border-left-color:#64748b">
+        <div class="sec-emoji">📈</div>
+        <div>
+          <h1 class="sec-title">تقارير المشتريات (Purchase Reports)</h1>
+          <div class="sec-module">Odoo Purchase Module • Session Notes</div>
+        </div>
+      </div>
+      <div class="sec-content">
+        <h2 class="sec-h2">تقارير المشتريات (Purchase Reports)</h2>
+<h2 class="sec-h2">📊 تقارير المشتريات (Purchase Reports) في Odoo</h2>
+<p class="sec-p">خلينا نتفق على قاعدة مهمة جدًا:</p>
+<p class="sec-p">(فلتر + جروب باي + ميجر)</p>
+<p class="sec-p">سواء في:</p>
+<ul class="sec-list">
+<li>Purchase</li>
+<li>Sales</li>
+<li>Inventory</li>
+<li>Manufacturing</li>
+</ul>
+<p class="sec-p">نفس الفكرة…</p>
+<p class="sec-p">الاستثناء الوحيد هو</p>
+<p class="sec-strong"><strong>الحسابات</strong></p>
+<p class="sec-p">لأنها قصة مختلفة تمامًا.</p>
+<h2 class="sec-h2">أولًا: الفرق بين Filter و Group By</h2>
+<h3 class="sec-h3">🎯 Filter (فلتر)</h3>
+<p class="sec-p">أستخدمه عندما أريد:</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>عايز الموردين الخارجيين فقط</li>
+</ul>
+<p class="sec-p">→ أعمل Filter على Tag = "خارجي"</p>
+<h3 class="sec-h3">🎯 Group By (تجميع)</h3>
+<p class="sec-p">أستخدمه عندما أريد:</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>عايز الموردين مقسمين (محلي / خارجي)</li>
+</ul>
+<p class="sec-p">→ أعمل Group By على Tag</p>
+<h3 class="sec-h3">الفرق ببساطة</h3>
+<div class="table-wrap"><table>
+<tr><th>عايز إيه؟</th><th>أستخدم إيه؟</th></tr>
+<tr><td>جزء محدد فقط</td><td>Filter</td></tr>
+<tr><td>كل البيانات لكن متقسمة</td><td>Group By</td></tr>
+</table></div>
+<h2 class="sec-h2">ثانيًا: فكرة الـ Tags في التقارير</h2>
+<p class="sec-p">لو عندك:</p>
+<ul class="sec-list">
+<li>موردين خارجيين</li>
+<li>موردين محليين</li>
+</ul>
+<p class="sec-p">الحل الصح كمحلل أعمال:</p>
+<p class="sec-p">بعدها تقدر:</p>
+<ul class="sec-list">
+<li>تعمل فلترة</li>
+<li>تعمل تجميع</li>
+<li>تربطها بالحسابات لاحقًا</li>
+</ul>
+<h2 class="sec-h2">أنواع الفلاتر المهمة</h2>
+<p class="sec-p">عندك في Custom Filter:</p>
+<ul class="sec-list">
+<li>is equal to</li>
+<li>contains</li>
+<li>is not equal to</li>
+<li>is set</li>
+<li>is not set</li>
+<li>before</li>
+<li>after</li>
+</ul>
+<h3 class="sec-h3">مثال مهم: is set</h3>
+<p class="sec-p">لو عملت:</p>
+<p class="sec-p">Tag → is set</p>
+<p class="sec-p">يعني:</p>
+<h2 class="sec-h2">نقطة مهمة جدًا (Debug Mode)</h2>
+<p class="sec-p">أحيانًا اسم الحقل الظاهر ≠ الاسم التقني.</p>
+<p class="sec-p">مثال:</p>
+<ul class="sec-list">
+<li>ظاهر قدامك: "مسؤول المشتريات"</li>
+<li>لكن تقنيًا اسمه: buyer_id</li>
+</ul>
+<p class="sec-p">الحل؟</p>
+<p class="sec-p">تشغل Debug Mode وتشوف:</p>
+<p class="sec-p">لأن الفلترة المتقدمة تعتمد على الاسم التقني أحيانًا.</p>
+<h2 class="sec-h2">ثالثًا: Pivot Report (التقرير المحوري)</h2>
+<p class="sec-p">ده أقوى نوع تقارير في المشتريات.</p>
+<p class="sec-p">هنا عندك 3 عناصر:</p>
+<h3 class="sec-h3">1️⃣ Filters</h3>
+<p class="sec-p">تحدد البيانات</p>
+<h3 class="sec-h3">2️⃣ Group By</h3>
+<p class="sec-p">تقسمها</p>
+<h3 class="sec-h3">3️⃣ Measures</h3>
+<p class="sec-p">تحدد هتجيب أرقام إيه</p>
+<h2 class="sec-h2">أهم الـ Measures في المشتريات</h2>
+<ul class="sec-list">
+<li>Quantity Ordered</li>
+<li>Quantity Received</li>
+<li>Untaxed Total</li>
+<li>Total</li>
+<li>Count</li>
+<li>Count of Lines</li>
+</ul>
+<h3 class="sec-h3">سؤال امتحان مشهور:</h3>
+<p class="sec-p">ما الفرق بين:</p>
+<p class="sec-p">Count</p>
+<p class="sec-p">و</p>
+<p class="sec-p">Count of Lines ؟</p>
+<ul class="sec-list">
+<li>Count → عدد أوامر الشراء</li>
+<li>Count of Lines → عدد سطور المنتجات داخل الأوامر</li>
+</ul>
+<p class="sec-p">فرق كبير جدًا.</p>
+<h2 class="sec-h2">مثال عملي سريع</h2>
+<p class="sec-p">عميل قالك:</p>
+<p class="sec-p">الحل:</p>
+<ul class="sec-list">
+<li>Filter → Status = Purchase Order</li>
+<li>Filter → Order Date between 1 Feb - 28 Feb</li>
+</ul>
+<h3 class="sec-h3">عايزهم مقسمين شهور؟</h3>
+<p class="sec-p">→ Group By → Order Date → Month</p>
+<h3 class="sec-h3">عايز مشتريات يوم 17 فبراير فقط؟</h3>
+<p class="sec-p">→ Filter → Order Date = Today (لو هو 17)</p>
+<h2 class="sec-h2">استخدام الـ Measures صح</h2>
+<p class="sec-p">أحيانًا تعمل فلتر…</p>
+<p class="sec-p">ولا يظهر بيانات.</p>
+<p class="sec-p">ليه؟</p>
+<p class="sec-p">لأنك لم تختار Measure.</p>
+<p class="sec-p">Pivot لازم تختار فيه:</p>
+<ul class="sec-list">
+<li>الكمية</li>
+<li>الإجمالي</li>
+<li>إلخ</li>
+</ul>
+<h2 class="sec-h2">Expand All</h2>
+<p class="sec-p">لو عندك:</p>
+<p class="sec-p">Vendor</p>
+<p class="sec-p">وتحته Products</p>
+<p class="sec-p">بدل ما تفتح كل مورد يدويًا…</p>
+<p class="sec-p">اضغط:</p>
+<p class="sec-p">يفتحهم كلهم مرة واحدة.</p>
+<h2 class="sec-h2">رابعًا: الفرق بين Activity و Warning</h2>
+<p class="sec-p">دي نقطة Business Analyst حقيقية 👇</p>
+<h3 class="sec-h3">Activity</h3>
+<ul class="sec-list">
+<li>تذكير بمهمة</li>
+<li>لها تاريخ</li>
+<li>مثل: "كلم المورد بكرة"</li>
+</ul>
+<h3 class="sec-h3">Warning</h3>
+<ul class="sec-list">
+<li>تنبيه يظهر أثناء تنفيذ إجراء</li>
+<li>مثال:</li>
+<li>لما تختار مورد معين</li>
+<li>يظهر تنبيه: "المورد يتأخر دائمًا"</li>
+</ul>
+<div class="table-wrap"><table>
+<tr><th>Activity</th><th>Warning</th></tr>
+<tr><td>أنا أحددها</td><td>تظهر تلقائيًا</td></tr>
+<tr><td>مرتبطة بوقت</td><td>مرتبطة بإجراء</td></tr>
+<tr><td>To-do list</td><td>تنبيه لحظي</td></tr>
+</table></div>
+<h2 class="sec-h2">عقلية Business Analyst في التقارير</h2>
+<p class="sec-p">مش تحفظ التقرير.</p>
+<p class="sec-p">لكن تسأل نفسك:</p>
+<p class="sec-p">ثم:</p>
+<ul class="sec-list">
+<li>أفلتر</li>
+<li>أجمع</li>
+<li>أختار المقياس</li>
+</ul>
+<h2 class="sec-h2">مثال تفكير احترافي</h2>
+<p class="sec-p">عندك:</p>
+<ul class="sec-list">
+<li>مخزن القاهرة</li>
+<li>مخزن الإسكندرية</li>
+</ul>
+<p class="sec-p">وموردين مختلفين</p>
+<p class="sec-p">عايز النظام:</p>
+<ul class="sec-list">
+<li>يفكرك تتأكد من مكان التسليم</li>
+</ul>
+<p class="sec-p">الحل:</p>
+<ul class="sec-list">
+<li>تعمل Warning</li>
+</ul>
+<p class="sec-p">أو</p>
+<ul class="sec-list">
+<li>تعمل Activity تلقائية</li>
+</ul>
+<p class="sec-p">ده تفكير محلل أعمال…</p>
+<p class="sec-p">مش مستخدم عادي.</p>
+<h2 class="sec-h2">تصحيح فكرة مهمة</h2>
+<p class="sec-p">التقارير لا تُحفظ.</p>
+<p class="sec-p">بل تُبنى حسب الحاجة.</p>
+<p class="sec-p">كل مرة السؤال هو:</p>
+<h2 class="sec-h2">هل نقدر نعمل Export؟</h2>
+<p class="sec-p">نعم.</p>
+<p class="sec-p">لكن:</p>
+<ul class="sec-list">
+<li>Import / Export</li>
+<li>Spreadsheet</li>
+<li>Excel</li>
+</ul>
+<p class="sec-p">كلها Concept واحد في كل الموديولات.</p>
+<p class="sec-p">مش مهم تحفظها الآن.</p>
+<p class="sec-p">المهم تفهم الفكرة.</p>
+<h2 class="sec-h2">ملخص سريع جدًا</h2>
+<p class="sec-p">التقارير =</p>
+<p class="sec-p">فلتر</p>
+<p class="sec-p">+</p>
+<p class="sec-p">جروب باي</p>
+<p class="sec-p">+</p>
+<p class="sec-p">ميجر</p>
+<h2 class="sec-h2">أهم نصيحة</h2>
+<p class="sec-p">التقارير لا تُفهم بالشرح فقط.</p>
+<p class="sec-p">غير فلتر</p>
+<p class="sec-p">غير جروب</p>
+<p class="sec-p">غير ميجر</p>
+<p class="sec-p">وسع البيانات</p>
+<p class="sec-p">اقفلها</p>
+<p class="sec-p">اعمل تجميعات مختلفة</p>
+<p class="sec-p">إيدك لازم تتمرن.</p>
+<h2 class="sec-h2">قبل الامتحان 👇</h2>
+<p class="sec-p">ركز في:</p>
+<ul class="sec-list">
+<li>الفرق بين Filter و Group By</li>
+<li>الفرق بين Count و Count of Lines</li>
+<li>استخدام Tags</li>
+<li>Pivot</li>
+<li>Measures</li>
+<li>Expand All</li>
+<li>Activity vs Warning</li>
+</ul>
+      </div>
+    </div>
+
+</main>
+
+<button class="menu-btn" id="menuBtn">☰</button>
+
+<script>
+const SECTIONS = [{"id": "sec0", "title": "Business of Purchasing", "emoji": "🏗️"}, {"id": "sec1", "title": "Vendors (الموردين)", "emoji": "🏢"}, {"id": "sec2", "title": "Product Category & Product", "emoji": "🧩"}, {"id": "sec3", "title": "Purchase Request (Approval)", "emoji": "✅"}, {"id": "sec4", "title": "Create Your First RFQ", "emoji": "🧾"}, {"id": "sec5", "title": "On Hand & Forecasted", "emoji": "📊"}, {"id": "sec6", "title": "Lock Confirmed Order", "emoji": "🔒"}, {"id": "sec7", "title": "Purchase Order Approval", "emoji": "📝"}, {"id": "sec8", "title": "Warning Messages", "emoji": "⚠️"}, {"id": "sec9", "title": "Control Policy – Vendor Bill Control", "emoji": "🧾"}, {"id": "sec10", "title": "Purchase Agreements – Blanket Orders", "emoji": "📄"}, {"id": "sec11", "title": "Purchase Agreements – Alternatives", "emoji": "⚖️"}, {"id": "sec12", "title": "Purchase Agreements – Purchase Template", "emoji": "📋"}, {"id": "sec13", "title": "3-Way Matching (المطابقة الثلاثية)", "emoji": "🔁"}, {"id": "sec14", "title": "Vendor Price List", "emoji": "💲"}, {"id": "sec15", "title": "Group RFQ (تجميع طلبات عروض الأسعار)", "emoji": "📦"}, {"id": "sec16", "title": "Purchase Catalog – Suggest Feature", "emoji": "🛒"}, {"id": "sec17", "title": "Acknowledge Feature في أودو 19", "emoji": "📨"}, {"id": "sec18", "title": "تقارير المشتريات (Purchase Reports)", "emoji": "📈"}];
+
+/* ──────────────────────────────
+   THEME
+────────────────────────────── */
+const html = document.documentElement;
+const toggleIcon  = document.getElementById('toggleIcon');
+const toggleLabel = document.getElementById('toggleLabel');
+
+function applyTheme(theme) {
+  html.setAttribute('data-theme', theme);
+  localStorage.setItem('odoo-theme', theme);
+  if (theme === 'dark') {
+    toggleIcon.textContent  = '🌙';
+    toggleLabel.textContent = 'الوضع الليلي';
+  } else {
+    toggleIcon.textContent  = '☀️';
+    toggleLabel.textContent = 'الوضع النهاري';
+  }
+}
+
+function toggleTheme() {
+  const current = html.getAttribute('data-theme') || 'dark';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+}
+
+// Load saved preference
+(function() {
+  const saved = localStorage.getItem('odoo-theme');
+  if (saved) applyTheme(saved);
+  else applyTheme('dark');
+})();
+
+/* ──────────────────────────────
+   NAVIGATION
+────────────────────────────── */
+function showSection(id) {
+  document.getElementById('landing').style.display = 'none';
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  const target = document.getElementById(id);
+  if (target) { target.style.display = 'block'; window.scrollTo(0,0); }
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const link = document.querySelector(`.nav-item[href="#${id}"]`);
+  if (link) link.classList.add('active');
+  if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+}
+
+function showLanding() {
+  document.getElementById('landing').style.display = 'block';
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  window.scrollTo(0,0);
+}
+
+/* ──────────────────────────────
+   TOPIC CARDS
+────────────────────────────── */
+function buildTopicsGrid() {
+  const grid = document.getElementById('topicsGrid');
+  SECTIONS.forEach((s) => {
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.innerHTML = `<div class="topic-emoji">${s.emoji}</div>
+      <div class="topic-info">
+        <strong>${s.title}</strong>
+        <small>اضغط للعرض الكامل</small>
+      </div>`;
+    card.onclick = () => showSection(s.id);
+    grid.appendChild(card);
+  });
+}
+
+/* ──────────────────────────────
+   SECTION ARROWS
+────────────────────────────── */
+function buildNavArrows() {
+  SECTIONS.forEach((s, i) => {
+    const sec = document.getElementById(s.id);
+    if (!sec) return;
+    const prev = i > 0 ? SECTIONS[i-1] : null;
+    const next = i < SECTIONS.length-1 ? SECTIONS[i+1] : null;
+    const nav = document.createElement('div');
+    nav.className = 'sec-nav';
+    const trim = (t) => t.length > 22 ? t.substring(0,22)+'…' : t;
+    nav.innerHTML = `
+      ${next ? `<button class="sec-nav-btn" onclick="showSection('${next.id}')">← ${next.emoji} ${trim(next.title)}</button>` : '<div></div>'}
+      <button class="sec-nav-btn" onclick="showLanding()"
+        style="background:var(--glow);border-color:var(--accent);color:var(--accent)">
+        🏠 الرئيسية
+      </button>
+      ${prev ? `<button class="sec-nav-btn" onclick="showSection('${prev.id}')"> ${prev.emoji} ${trim(prev.title)} →</button>` : '<div></div>'}
+    `;
+    sec.appendChild(nav);
+  });
+}
+
+/* ──────────────────────────────
+   SEARCH
+────────────────────────────── */
+function filterNav(q) {
+  const lower = q.toLowerCase();
+  document.querySelectorAll('.nav-item').forEach(n => {
+    const label = n.querySelector('.nav-label').textContent.toLowerCase();
+    n.style.display = (!q || label.includes(lower)) ? 'flex' : 'none';
+  });
+}
+
+/* ──────────────────────────────
+   MOBILE
+────────────────────────────── */
+document.getElementById('menuBtn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+/* ──────────────────────────────
+   INIT
+────────────────────────────── */
+buildTopicsGrid();
+buildNavArrows();
+</script>
+</body>
+</html>
